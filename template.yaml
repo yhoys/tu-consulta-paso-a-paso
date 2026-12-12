@@ -138,9 +138,7 @@ Resources:
       Policies:
         - Statement:
             - Effect: Allow
-              Action:
-                - dynamodb:GetItem
-                - dynamodb:PutItem
+              Action: dynamodb:PutItem
               Resource: !GetAtt Tabla.Arn
             - Effect: Allow
               Action: s3:PutObject
@@ -178,9 +176,7 @@ Resources:
       Policies:
         - Statement:
             - Effect: Allow
-              Action:
-                - dynamodb:GetItem
-                - dynamodb:UpdateItem
+              Action: dynamodb:UpdateItem
               Resource: !GetAtt Tabla.Arn
 
   FuncionConsultar:
@@ -220,7 +216,7 @@ Resources:
         Comment: !Ref AWS::StackName
         DefaultRootObject: index.html
         HttpVersion: http2and3
-        PriceClass: PriceClass_100
+        PriceClass: PriceClass_All
         Origins:
           - Id: sitio
             DomainName: !GetAtt BucketSitio.RegionalDomainName
@@ -310,6 +306,24 @@ Resources:
       Dimensions:
         - Name: FunctionName
           Value: !Ref FuncionConsultar
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref TemaAlertas]
+
+  # consultar atrapa sus errores y responde 500: se ven aqui, no en Errors
+  AlarmaApi5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: La API publica responde con errores 5xx
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref Api
       Statistic: Sum
       Period: 300
       EvaluationPeriods: 1

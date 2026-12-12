@@ -136,12 +136,11 @@ def test_consultar_solo_lee_la_tabla(plantilla):
 
 
 def test_aprobar_solo_usa_la_tabla(plantilla):
-    assert acciones(plantilla, "FuncionAprobar") == {"dynamodb:GetItem", "dynamodb:UpdateItem"}
+    assert acciones(plantilla, "FuncionAprobar") == {"dynamodb:UpdateItem"}
 
 
 def test_generar_tiene_lo_justo(plantilla):
     assert acciones(plantilla, "FuncionGenerar") == {
-        "dynamodb:GetItem",
         "dynamodb:PutItem",
         "s3:PutObject",
         "polly:SynthesizeSpeech",
@@ -198,6 +197,7 @@ def test_api_con_limite_de_frecuencia(plantilla):
 def test_distribucion(plantilla):
     config = props(plantilla, "Distribucion")["DistributionConfig"]
     assert config["DefaultRootObject"] == "index.html"
+    assert config["PriceClass"] == "PriceClass_All"
     # Convertiría el 404 JSON de la API en la página de inicio.
     assert "CustomErrorResponses" not in config
     rutas = {c["PathPattern"]: c for c in config["CacheBehaviors"]}
@@ -226,13 +226,34 @@ def test_logs_a_siete_dias(plantilla):
 
 
 def test_alarmas_de_errores_avisan_por_correo(plantilla):
-    alarmas = [a["Properties"] for a in de_tipo(plantilla, "AWS::CloudWatch::Alarm").values()]
+    alarmas = [
+        a["Properties"]
+        for a in de_tipo(plantilla, "AWS::CloudWatch::Alarm").values()
+        if a["Properties"]["Namespace"] == "AWS/Lambda"
+    ]
     assert {a["Dimensions"][0]["Value"]["Ref"] for a in alarmas} == set(FUNCIONES)
     for alarma in alarmas:
         assert alarma["MetricName"] == "Errors"
         assert alarma["AlarmActions"] == [{"Ref": "TemaAlertas"}]
     (suscripcion,) = props(plantilla, "TemaAlertas")["Subscription"]
     assert suscripcion == {"Protocol": "email", "Endpoint": {"Ref": "CorreoAlertas"}}
+
+
+def test_alarma_de_respuestas_5xx_de_la_api(plantilla):
+    # consultar atrapa sus excepciones y responde 500: la métrica Errors no sube.
+    (alarma,) = [
+        a["Properties"]
+        for a in de_tipo(plantilla, "AWS::CloudWatch::Alarm").values()
+        if a["Properties"]["Namespace"] == "AWS/ApiGateway"
+    ]
+    assert alarma["MetricName"] == "5xx"
+    assert alarma["Dimensions"] == [{"Name": "ApiId", "Value": {"Ref": "Api"}}]
+    assert alarma["Statistic"] == "Sum"
+    assert alarma["Period"] == 300
+    assert alarma["Threshold"] == 1
+    assert alarma["ComparisonOperator"] == "GreaterThanOrEqualToThreshold"
+    assert alarma["TreatMissingData"] == "notBreaching"
+    assert alarma["AlarmActions"] == [{"Ref": "TemaAlertas"}]
 
 
 def test_presupuesto_de_10_usd(plantilla):
