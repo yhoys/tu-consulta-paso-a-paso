@@ -2,7 +2,6 @@
 import IconoSvg from '../compartido/IconoSvg.vue'
 import type { Consulta } from '../compartido/tipos'
 import TituloPaso from '../compartido/TituloPaso.vue'
-import { formatearFecha } from './fecha'
 import SeccionHoja from './SeccionHoja.vue'
 
 defineProps<{ consulta: Consulta }>()
@@ -27,7 +26,7 @@ defineProps<{ consulta: Consulta }>()
           </tr>
         </thead>
         <tbody role="rowgroup">
-          <tr role="row" v-for="medicamento in consulta.medicamentos" :key="medicamento.nombre">
+          <tr role="row" v-for="(medicamento, i) in consulta.medicamentos" :key="i">
             <th scope="row" role="rowheader">{{ medicamento.nombre }}</th>
             <td role="cell" data-etiqueta="Cuánto">{{ medicamento.cuanto }}</td>
             <td role="cell" data-etiqueta="A qué hora">{{ medicamento.hora }}<br />{{ medicamento.frecuencia }}</td>
@@ -41,11 +40,11 @@ defineProps<{ consulta: Consulta }>()
     <section class="alarmas">
       <h2><IconoSvg nombre="alarma" /><span>SEÑALES DE ALARMA: llame al 123</span></h2>
       <ul>
-        <li v-for="alarma in consulta.alarmas" :key="alarma.titulo">{{ alarma.titulo }}: {{ alarma.detalle }}</li>
+        <li v-for="(alarma, i) in consulta.alarmas" :key="i">{{ alarma.titulo }}: {{ alarma.detalle }}</li>
       </ul>
     </section>
     <SeccionHoja v-if="consulta.cita" titulo="Próxima cita">
-      <div><strong>{{ formatearFecha(consulta.cita.fecha) }}, {{ consulta.cita.hora }}.</strong></div>
+      <div><strong>{{ consulta.cita.fecha }}, {{ consulta.cita.hora }}.</strong></div>
     </SeccionHoja>
     <SeccionHoja v-if="consulta.preguntas.length" titulo="Preguntas para el médico" :elementos="consulta.preguntas" />
   </main>

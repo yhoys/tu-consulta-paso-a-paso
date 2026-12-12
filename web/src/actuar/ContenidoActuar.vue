@@ -14,23 +14,25 @@ import TarjetaMedicamento from './TarjetaMedicamento.vue'
 const props = defineProps<{ consulta: Consulta }>()
 const route = useRoute()
 
-/** Una pantalla por medicamento y, al final, una con cuidados y exámenes. */
+/** Una pantalla por medicamento. Cuidados y exámenes van debajo del último, igual que en su audio grabado. */
 const listas = computed(() =>
   [
-    { titulo: 'Mis cuidados', elementos: props.consulta.cuidados },
-    { titulo: 'Mis exámenes', elementos: props.consulta.examenes },
+    { titulo: 'Sus cuidados', elementos: props.consulta.cuidados },
+    { titulo: 'Sus exámenes', elementos: props.consulta.examenes },
   ].filter((lista) => lista.elementos.length),
 )
-const total = computed(() => props.consulta.medicamentos.length + (listas.value.length ? 1 : 0))
+const total = computed(() => props.consulta.medicamentos.length)
 const posicion = computed(() => posicionActual(route.query.m, total.value))
 const medicamento = computed(() => props.consulta.medicamentos[posicion.value - 1])
+const listasVisibles = computed(() => (posicion.value >= total.value ? listas.value : []))
 
 const textoLeido = computed(() => {
   const m = medicamento.value
-  const contenido = m
+  const delMedicamento = m
     ? [m.nombre, m.paraQue, `Cuánto: ${m.cuanto}`, `A qué hora: ${m.hora}`, `Cada cuánto: ${m.frecuencia}`]
-    : listas.value.flatMap((lista) => [lista.titulo, ...lista.elementos])
-  return unirFrases(['Qué debe hacer', ...contenido])
+    : []
+  const deLasListas = listasVisibles.value.flatMap((lista) => [lista.titulo, ...lista.elementos])
+  return unirFrases(['Qué debe hacer', ...delMedicamento, ...deLasListas])
 })
 
 const base = computed(() => `/consulta/${props.consulta.id}`)
@@ -43,15 +45,13 @@ const volver = computed(() => (posicion.value > 1 ? pantallaNumero(posicion.valu
 
 <template>
   <!-- La clave recrea título y audio: el foco salta al título y la lectura anterior se calla. -->
-  <TituloPaso :key="posicion" texto="Qué debe hacer" />
+  <TituloPaso :key="`titulo-${posicion}`" texto="Qué debe hacer" />
   <template v-if="medicamento">
     <p><strong>Medicamento {{ posicion }} de {{ consulta.medicamentos.length }}</strong></p>
     <TarjetaMedicamento :medicamento="medicamento" />
   </template>
-  <template v-else>
-    <TarjetaLista v-for="lista in listas" :key="lista.titulo" v-bind="lista" />
-  </template>
-  <ControlAudio :key="posicion" :url="medicamento ? (consulta.audios.actuar[posicion - 1] ?? null) : null"
+  <TarjetaLista v-for="lista in listasVisibles" :key="lista.titulo" v-bind="lista" />
+  <ControlAudio :key="`audio-${posicion}`" :url="medicamento ? (consulta.audios.actuar[posicion - 1] ?? null) : null"
     :texto="textoLeido" />
   <RouterLink class="boton boton--secundario accion-principal" :to="`${base}/alarmas`">
     <IconoSvg nombre="alarma" />

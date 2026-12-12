@@ -16,7 +16,7 @@ describe('Elegir', () => {
     ])
     expect(tarjetas.every((t) => t.text().includes('Ver esta consulta'))).toBe(true)
     expect(tarjetas[1].text()).toContain('Julián, 59 años. Azúcar en la sangre.')
-    expect(pantalla.find('.es-deshabilitado').exists()).toBe(false)
+    expect(pantalla.find('.tarjeta.es-deshabilitado').exists()).toBe(false)
     expect(pedir).not.toHaveBeenCalled()
   })
 })

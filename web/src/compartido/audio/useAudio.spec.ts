@@ -111,3 +111,16 @@ describe('useAudio', () => {
     expect(estado.value).toBe('detenido')
   })
 })
+
+describe('useAudio con una voz que quedó en pausa', () => {
+  it('la reanuda después de cancelar y antes de hablar, para que no quede muda', () => {
+    const { voz, alternar } = preparar(null, 'Hola.')
+
+    alternar()
+
+    const orden = (espia: { mock: { invocationCallOrder: number[] } }) => espia.mock.invocationCallOrder[0]
+    expect(voz.resume).toHaveBeenCalledTimes(1)
+    expect(orden(voz.cancel)).toBeLessThan(orden(voz.resume))
+    expect(orden(voz.resume)).toBeLessThan(orden(voz.speak))
+  })
+})

@@ -16,8 +16,8 @@ describe('Recordar', () => {
   })
 
   it('sin cita no muestra la tarjeta de cita', async () => {
-    simularApi(consultas.diabetes)
-    const { pantalla } = await montarEn('/consulta/diabetes-tipo-2/recordar')
+    simularApi({ ...consultas.presion, cita: null })
+    const { pantalla } = await montarEn('/consulta/presion-arterial/recordar')
     expect(pantalla.text()).not.toContain('Próxima cita')
   })
 })

@@ -26,7 +26,7 @@ const textoLeido = (consulta: Consulta) =>
       <span>Llamar al 123</span>
     </a>
     <div class="rejilla rejilla--2">
-      <AvisoAlarma v-for="alarma in consulta.alarmas" :key="alarma.titulo" :alarma="alarma" />
+      <AvisoAlarma v-for="(alarma, i) in consulta.alarmas" :key="i" :alarma="alarma" />
     </div>
     <ControlAudio :url="consulta.audios.alarmas" :texto="textoLeido(consulta)" />
     <AvancePasos :siguiente="`/consulta/${id}/recordar`" :volver="`/consulta/${id}/actuar?m=ultimo`" />

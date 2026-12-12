@@ -4,7 +4,7 @@ import { consultas } from '../../pruebas/montar'
 import TarjetaCita from './TarjetaCita.vue'
 
 describe('TarjetaCita', () => {
-  it('muestra fecha, hora y motivo', () => {
+  it('muestra fecha, hora y motivo como llegan', () => {
     const tarjeta = mount(TarjetaCita, { props: { cita: consultas.presion.cita! } })
     expect(tarjeta.get('h2').text()).toBe('Próxima cita')
     expect(tarjeta.get('.frase').text()).toBe('Martes 12 de enero de 2027')

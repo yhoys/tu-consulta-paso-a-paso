@@ -15,7 +15,7 @@ const TITULO = 'Qué le encontraron'
     <TituloPaso :texto="TITULO" />
     <ControlAudio :url="consulta.audios.entender" :texto="unirFrases([TITULO, ...consulta.explicacion])" />
     <div class="rejilla">
-      <div v-for="frase in consulta.explicacion" :key="frase" class="tarjeta">
+      <div v-for="(frase, i) in consulta.explicacion" :key="i" class="tarjeta">
         <p class="frase">{{ frase }}</p>
       </div>
     </div>

@@ -31,6 +31,8 @@ export function useAudio(url: string | null, texto: string) {
     grabado = null
     conVoz = true
     voz.cancel()
+    // Si quedó en pausa, cancel() no la despierta y lo siguiente no sonaría.
+    voz.resume()
     const mio = turno
     const terminar = () => {
       if (mio === turno) detener()

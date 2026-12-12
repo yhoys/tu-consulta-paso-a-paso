@@ -8,13 +8,12 @@ import TarjetaLista from '../compartido/TarjetaLista.vue'
 import type { Consulta } from '../compartido/tipos'
 import TituloPaso from '../compartido/TituloPaso.vue'
 import VistaConsulta from '../compartido/VistaConsulta.vue'
-import { formatearFecha } from './fecha'
 import TarjetaCita from './TarjetaCita.vue'
 
 defineProps<{ id: string }>()
 
 function textoLeido({ cita, preguntas }: Consulta) {
-  const deLaCita = cita ? ['Próxima cita', formatearFecha(cita.fecha), cita.hora, cita.motivo] : []
+  const deLaCita = cita ? ['Próxima cita', cita.fecha, cita.hora, cita.motivo] : []
   const dePreguntas = preguntas.length ? ['Preguntas para el médico', ...preguntas] : []
   return unirFrases(['Para recordar', ...deLaCita, ...dePreguntas])
 }

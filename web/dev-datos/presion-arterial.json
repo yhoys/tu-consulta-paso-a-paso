@@ -5,25 +5,12 @@
     "nombre": "Rosa",
     "edad": 68
   },
-  "explicacion": [
-    "Su presión está alta: hoy marcó 150/95.",
-    "La meta es bajarla por debajo de 130/80.",
-    "Hoy no hubo señales de urgencia."
-  ],
-  "origen": "manual",
   "medicamentos": [
     {
       "nombre": "Losartán 50 mg",
       "paraQue": "Baja la presión.",
       "cuanto": "1 tableta",
       "hora": "8:00 de la mañana",
-      "frecuencia": "Todos los días"
-    },
-    {
-      "nombre": "Amlodipino 5 mg",
-      "paraQue": "Baja la presión.",
-      "cuanto": "1 tableta",
-      "hora": "8:00 de la noche",
       "frecuencia": "Todos los días"
     }
   ],
@@ -52,7 +39,7 @@
     }
   ],
   "cita": {
-    "fecha": "2027-01-12",
+    "fecha": "Martes 12 de enero de 2027",
     "hora": "9:30 de la mañana",
     "motivo": "Control de presión"
   },
@@ -61,10 +48,18 @@
     "¿Cada cuánto me mido la presión?",
     "¿Qué hago si olvido una dosis?"
   ],
+  "explicacion": [
+    "Su presión está alta.",
+    "Hoy marcó 150/95.",
+    "La meta es bajarla.",
+    "Debe quedar por debajo de 130/80.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento se puede controlar."
+  ],
+  "origen": "manual",
   "audios": {
     "entender": null,
     "actuar": [
-      null,
       null
     ],
     "alarmas": null,

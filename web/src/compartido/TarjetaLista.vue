@@ -6,7 +6,7 @@ defineProps<{ titulo: string; elementos: string[] }>()
   <div class="tarjeta">
     <h2>{{ titulo }}</h2>
     <ul>
-      <li v-for="elemento in elementos" :key="elemento">{{ elemento }}</li>
+      <li v-for="(elemento, i) in elementos" :key="i">{{ elemento }}</li>
     </ul>
   </div>
 </template>
