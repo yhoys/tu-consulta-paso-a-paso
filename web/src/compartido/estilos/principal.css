@@ -3,3 +3,10 @@
 @import "./tokens.css";
 @import "./fuentes.css";
 @import "./componentes.css";
+
+/* Ajuste sobre el design system: con el texto al 200 % un nombre largo ("Empagliflozina")
+   no cabe junto al icono a 360 px; se permite partirlo en vez de desplazarse de lado. */
+.tarjeta__titulo h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
