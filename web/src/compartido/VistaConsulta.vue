@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import Cargando from './Cargando.vue'
+import ErrorConsulta from './ErrorConsulta.vue'
+import { marcarCambio } from './foco'
 import MarcoPaso from './MarcoPaso.vue'
-import TituloPaso from './TituloPaso.vue'
 import { useConsulta } from './useConsulta'
 
 const props = defineProps<{ id: string; paso: 2 | 3 | 4 }>()
-const { consulta, fallo } = useConsulta(props.id)
+const { consulta, fallo, reintentar } = useConsulta(props.id)
+
+function intentarOtraVez() {
+  marcarCambio()
+  reintentar()
+}
 </script>
 
 <template>
   <MarcoPaso :paso="paso">
     <slot v-if="consulta" :consulta="consulta" />
-    <TituloPaso v-else-if="fallo" texto="Algo salió mal" />
-    <TituloPaso v-else texto="Estamos preparando su resumen" />
+    <ErrorConsulta v-else-if="fallo" @reintentar="intentarOtraVez" />
+    <Cargando v-else />
   </MarcoPaso>
 </template>
