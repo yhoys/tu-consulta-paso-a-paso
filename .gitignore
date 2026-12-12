@@ -1,0 +1,9 @@
+samconfig.toml
+.aws-sam/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+.env*
+Hackathon_AWS_propuesta_reto3.md

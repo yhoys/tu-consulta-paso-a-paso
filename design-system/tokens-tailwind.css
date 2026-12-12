@@ -1,0 +1,41 @@
+/* Opcional, solo para el proyecto Vue: los mismos valores como tema de Tailwind CSS v4.
+   No hace falta para abrir los HTML. */
+@import "tailwindcss";
+
+@theme {
+  --spacing: 0.25rem;
+  --color-fondo: #FFFFFF;
+  --color-superficie: #FFFFFF;
+  --color-tinta: #12262B;
+  --color-tinta-suave: #2F454B;
+  --color-primario: #0B5563;
+  --color-primario-hover: #08424E;
+  --color-primario-activo: #052F38;
+  --color-borde: #5F767C;
+  --color-borde-suave: #B8B8B8;
+  --color-foco: #1D46C8;
+  --color-alarma: #86140F;
+  --color-aviso: #4D3500;
+  --color-listo: #17502D;
+  --color-inactivo-texto: #474747;
+  --color-inactivo-fondo: #EBEBEB;
+  --color-sobre-oscuro: #FFFFFF;
+  --color-alarma-hover: #6B0F0B;
+  --color-alarma-activo: #4F0B08;
+  --font-sans: "Atkinson Hyperlegible Next", Verdana, sans-serif;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2rem;
+  --text-4xl: 2.5rem;
+  --spacing-toque: 3rem;
+  --spacing-accion: 3.5rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.12);
+  --shadow-2: 0 6px 16px rgb(0 0 0 / 0.18);
+  --shadow-presion: inset 0 3px 6px rgb(0 0 0 / 0.35);
+  --container-lectura: 50rem;
+}
