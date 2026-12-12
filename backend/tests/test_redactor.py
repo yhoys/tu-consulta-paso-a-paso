@@ -43,7 +43,7 @@ def test_acepta_frases_con_cifras_del_diagnostico():
         "Hoy marcó 150.",
         "Hoy marcó 95/150.",
         "La meta es 130/85.",
-        "Camine treinta minutos.",
+        "Pasaron treinta minutos.",
     ],
 )
 def test_rechaza_cifra_inventada(frase):
@@ -71,7 +71,7 @@ def test_rechaza_medicamento_o_dosis(frase):
 
 
 def test_no_confunde_abril_con_un_medicamento():
-    assert validar([*BUENAS, "Vuelva en abril."], DIAGNOSTICO)
+    assert validar([*BUENAS, "Empezó en abril."], DIAGNOSTICO)
 
 
 @pytest.mark.parametrize(
@@ -93,7 +93,7 @@ def test_rechaza_forma_incorrecta(frases):
 
 
 def test_acepta_veinte_palabras_y_seis_frases():
-    assert validar([" ".join(["sí"] * 20)] * 6, DIAGNOSTICO)
+    assert validar(["Sí" + " sí" * 19 + "."] * 6, DIAGNOSTICO)
 
 
 def test_prompt_sin_medicamentos(cargar, bedrock_falso):
@@ -283,3 +283,77 @@ def test_las_cifras_salen_solo_de_las_observaciones(frase):
 def test_rechaza_horario_con_la_cifra_del_nombre():
     with pytest.raises(RedaccionInvalida):
         validar([*BASE_DIABETES, "Camine 2 horas cada 2 días."], DIABETES)
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        # Salidas reales de Nova Lite.
+        "Le recomendamos seguir con controles regulares.",
+        "Mantenga sus hábitos de vida saludables.",
+        "Recomendamos una evaluación más detallada con un profesional.",
+        "Le recomiendo mantenerse en reposo.",
+        "Evite lugares muy concurridos para prevenir contagios.",
+        "Repita la evaluación si los síntomas persisten.",
+        "Es importante monitorear sus niveles regularmente.",
+        # La misma clase de consejo con otras palabras.
+        "Consulte a su médico.",
+        "Acuda a urgencias si empeora.",
+        "Le aconsejamos caminar.",
+        "Se sugiere vigilar la fiebre.",
+        "Conviene comer sano.",
+        "Siga las indicaciones.",
+        "Procure dormir bien.",
+        "Debe cuidar su alimentación.",
+        "Usted necesita un chequeo.",
+        "Hay que beber agua.",
+    ],
+)
+def test_rechaza_consejos(frase):
+    with pytest.raises(RedaccionInvalida):
+        validar([*BUENAS, frase], DIAGNOSTICO)
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Buenos días, según las cifras que tenemos,",
+        "Hola, le explico lo que tiene.",
+        "Estimado paciente, su presión está alta.",
+        "Vemos que su presión está alta.",
+        "Su presión está alta,",
+        "Su presión está alta;",
+        "Su presión está alta:",
+        "Su presión está alta",
+        "que se puede controlar.",
+    ],
+)
+def test_rechaza_saludos_y_frases_partidas(frase):
+    with pytest.raises(RedaccionInvalida):
+        validar([frase, *BUENAS], DIAGNOSTICO)
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Debe quedar por debajo de 130/80.",
+        "Con el tratamiento se puede controlar.",
+        "Su presión está fuera de control.",
+        "¿Qué significa? Su presión está alta.",
+    ],
+)
+def test_acepta_explicaciones_del_diseno(frase):
+    assert validar([*BUENAS, frase], DIAGNOSTICO)
+
+
+def test_el_prompt_prohibe_consejos_y_saludos(bedrock_falso):
+    redactar(DIAGNOSTICO, bedrock_falso, "modelo")
+    instrucciones = bedrock_falso.ultima_llamada["system"][0]["text"].lower()
+    for exigencia in ["consejos", "recomendaciones", "saludos", "completa", "usted"]:
+        assert exigencia in instrucciones
+
+
+def test_el_prompt_pide_no_omitir_observaciones(bedrock_falso):
+    redactar(DIAGNOSTICO, bedrock_falso, "modelo")
+    instrucciones = bedrock_falso.ultima_llamada["system"][0]["text"].lower()
+    assert "todas las observaciones" in instrucciones
