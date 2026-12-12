@@ -21,11 +21,15 @@ def _leer_json(nombre: str) -> Any:
     return json.loads((_DATOS / nombre).read_text(encoding="utf-8"))
 
 
-def _explicar(origen: str, id_consulta: str, diagnostico: dict[str, Any]) -> list[str]:
+def _explicar(
+    origen: str, id_consulta: str, diagnostico: dict[str, Any], medicamentos: list[str]
+) -> list[str]:
     if origen == "bedrock":
-        return redactar(diagnostico, aws.bedrock(), os.environ["MODELO_BEDROCK"])
+        modelo = os.environ["MODELO_BEDROCK"]
+        return redactar(diagnostico, aws.bedrock(), modelo, medicamentos)
     # El texto escrito a mano pasa por las mismas reglas que el de la IA.
-    return validar(_leer_json("explicaciones-manuales.json")[id_consulta], diagnostico)
+    frases = _leer_json("explicaciones-manuales.json")[id_consulta]
+    return validar(frases, diagnostico, medicamentos)
 
 
 def _version(consulta: dict[str, Any], sonidos: dict[str, bytes | None]) -> str:
@@ -48,9 +52,10 @@ def handler(evento: dict[str, Any], contexto: object) -> dict[str, Any]:
 
     documento = leer_documento(_leer_json(f"{id_consulta}.json"))
     diagnostico = documento.pop("diagnostico")
+    medicamentos = [m["nombre"] for m in documento["medicamentos"]]
     consulta = {
         **documento,
-        "explicacion": _explicar(origen, id_consulta, diagnostico),
+        "explicacion": _explicar(origen, id_consulta, diagnostico, medicamentos),
         "origen": origen,
     }
 

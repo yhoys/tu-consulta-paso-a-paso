@@ -4,13 +4,18 @@ Al modelo solo se le envían el nombre del diagnóstico y las observaciones.
 """
 
 import json
+import logging
 import re
 import unicodedata
+from collections.abc import Sequence
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 MIN_FRASES, MAX_FRASES = 3, 6
 MAX_PALABRAS = 20
 MAX_CARACTERES = 200
+REINTENTOS = 3
 
 _INSTRUCCIONES = (
     "Explique un diagnóstico a una persona sin estudios de medicina, en español sencillo "
@@ -29,16 +34,35 @@ _CIFRA_EN_PALABRAS = re.compile(
     r"|dieci\w+|veinte|veinti\w+|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa"
     r"|cien|ciento|\w+cientos|quinientos|mil)\b"
 )
-_MEDICAMENTO = re.compile(
+# Medir o tomar la presión es un cuidado, no un medicamento: se aparta antes de revisar.
+_MEDICION = re.compile(
+    r"\b(tomar|tomarse|tome|tomese|medir|medirse|mida|midase) (la|su) (presion|temperatura)"
+    r"( arterial)?( cada (manana|tarde|noche|dia))?\b"
+)
+_INDICACION = re.compile(
+    # Unidades, formas y verbos de dosis.
     r"\b(mg|mcg|ml|gramos?|miligramos?|microgramos?|mililitros?"
     r"|tabletas?|pastillas?|capsulas?|pildoras?|gotas|jarabes?|ampollas?|inyeccion(es)?"
     r"|dosis|medicamentos?|medicinas?|remedios?|farmacos?|antibioticos?"
-    r"|tome|tomar|tomese|tomelo"
-    r"|insulina|aspirina|acetaminofen|paracetamol"
-    # Terminaciones usuales de nombres de medicamentos.
+    r"|tom(e|ar|ese|elos?|elas?|arlos?|arlas?|arse)"
+    # La insulina se puede explicar, pero no recetar.
+    r"|(apli\w+|inyect\w+|pongase|ponerse|use) (la |su )?insulina|necesita insulina"
+    # Fármacos comunes y terminaciones usuales de sus nombres.
+    r"|aspirina|acetaminofen|paracetamol|jardiance|furosemida|salbutamol|glibenclamida"
+    r"|naproxeno|hidroclorotiazida"
     r"|\w+(sartan|april|opril|ipril|dipino|formina|gliflozina|cilina|statina|prazol"
-    r"|micina|profeno|olol))\b"
+    r"|micina|profeno|olol)"
+    # Horarios.
+    r"|cada (\w+ )?(horas?|dias?|manana|tarde|noche|semana|mes)"
+    r"|(vez|veces) (al|por|a la) (dia|semana|mes)"
+    r"|a diario|diariamente|tod[oa]s (los|las) (dias|noches|mananas|tardes)"
+    r"|antes de dormir|al acostarse|al levantarse|en ayunas"
+    # Cantidades dichas con palabras.
+    r"|(un|una|medio|media) (minuto|hora|dia|noche|semana|mes|ano|tableta|pastilla|capsula"
+    r"|gota|dosis|cucharada|cucharadita|ampolla)s?)\b"
 )
+# Palabras de un nombre comercial o genérico que por sí solas no identifican un medicamento.
+_PALABRAS_GENERICAS = frozenset({"acido", "sodico", "potasico", "calcico", "oral", "para"})
 
 
 class RedaccionInvalida(ValueError):
@@ -50,17 +74,25 @@ def _llano(texto: str) -> str:
     return "".join(c for c in descompuesto if not unicodedata.combining(c))
 
 
-def _palabras_prohibidas(patron: re.Pattern[str], texto: str) -> set[str]:
+def _hallazgos(patron: re.Pattern[str], texto: str) -> set[str]:
     return {hallazgo.group(0) for hallazgo in patron.finditer(texto)}
 
 
-def validar(frases: list[str], diagnostico: dict[str, Any]) -> list[str]:
+def validar(
+    frases: list[str], diagnostico: dict[str, Any], medicamentos: Sequence[str] = ()
+) -> list[str]:
     """Devuelve las frases si cumplen todas las reglas; si no, lanza RedaccionInvalida."""
     if not isinstance(frases, list) or not MIN_FRASES <= len(frases) <= MAX_FRASES:
         raise RedaccionInvalida(f"Se esperaban de {MIN_FRASES} a {MAX_FRASES} frases")
 
-    fuente = _llano(" ".join([diagnostico["nombre"], *diagnostico["observaciones"]]))
-    cifras = set(_CIFRA.findall(fuente))
+    nombre = _llano(diagnostico["nombre"])
+    observado = _llano(" ".join(diagnostico["observaciones"]))
+    cifras = set(_CIFRA.findall(observado))
+    permitidas = _hallazgos(_INDICACION, f"{nombre} {observado}")
+    # El nombre completo del diagnóstico ("diabetes tipo 2") no aporta cifras sueltas.
+    patron_nombre = re.compile(rf"(?<!\w){re.escape(nombre)}(?!\w|[/.,:]\d)")
+    recetados = set(re.findall(r"[a-z]{4,}", _llano(" ".join(medicamentos))))
+    recetados -= _PALABRAS_GENERICAS
 
     for frase in frases:
         if not isinstance(frase, str) or not frase.strip():
@@ -68,36 +100,58 @@ def validar(frases: list[str], diagnostico: dict[str, Any]) -> list[str]:
         if len(frase) > MAX_CARACTERES or len(frase.split()) > MAX_PALABRAS:
             raise RedaccionInvalida(f"Frase demasiado larga: {frase[:60]}")
         llana = _llano(frase)
-        nuevas = _palabras_prohibidas(_MEDICAMENTO, llana)
-        if nuevas - _palabras_prohibidas(_MEDICAMENTO, fuente):
-            raise RedaccionInvalida(f"Menciona un medicamento o una dosis: {frase}")
-        inventadas = set(_CIFRA.findall(llana)) - cifras
-        inventadas |= _palabras_prohibidas(_CIFRA_EN_PALABRAS, llana) - set(fuente.split())
+        nuevas = _hallazgos(_INDICACION, _MEDICION.sub(" ", llana)) - permitidas
+        nuevas |= recetados & set(re.findall(r"[a-z]+", llana))
+        if nuevas:
+            raise RedaccionInvalida(f"Menciona un medicamento, una dosis o un horario: {frase}")
+        resto = patron_nombre.sub(" ", llana)
+        inventadas = set(_CIFRA.findall(resto)) - cifras
+        inventadas |= _hallazgos(_CIFRA_EN_PALABRAS, resto) - set(re.findall(r"\w+", observado))
         if inventadas:
-            raise RedaccionInvalida(f"Hay una cifra que no está en el diagnóstico: {frase}")
+            raise RedaccionInvalida(f"Hay una cifra que no está en las observaciones: {frase}")
     return frases
 
 
 def _extraer_lista(respuesta: dict[str, Any]) -> list[str]:
+    """Busca la lista JSON aunque el modelo la rodee de texto o de marcas de código."""
     try:
-        texto = respuesta["output"]["message"]["content"][0]["text"].strip()
-        # Algunos modelos envuelven el JSON en un bloque de código.
-        texto = re.sub(r"^```(?:json)?\s*|\s*```$", "", texto)
-        return json.loads(texto)
-    except (AttributeError, IndexError, KeyError, TypeError, json.JSONDecodeError) as error:
+        bloques = respuesta["output"]["message"]["content"]
+        texto = "".join(bloque["text"] for bloque in bloques if "text" in bloque)
+        lista, _ = json.JSONDecoder().raw_decode(texto, texto.index("["))
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as error:
         raise RedaccionInvalida("La respuesta del modelo no es una lista JSON") from error
+    return lista
 
 
-def redactar(diagnostico: dict[str, Any], cliente: Any, modelo_id: str) -> list[str]:
-    """Redacta con la API Converse de Bedrock y devuelve las frases ya validadas."""
+def redactar(
+    diagnostico: dict[str, Any],
+    cliente: Any,
+    modelo_id: str,
+    medicamentos: Sequence[str] = (),
+) -> list[str]:
+    """Redacta con la API Converse de Bedrock y devuelve las frases ya validadas.
+
+    Los medicamentos solo sirven para revisar la respuesta: nunca se envían al modelo.
+    """
     datos = {
         "nombre": diagnostico["nombre"],
         "observaciones": diagnostico["observaciones"],
     }
-    respuesta = cliente.converse(
-        modelId=modelo_id,
-        system=[{"text": _INSTRUCCIONES}],
-        messages=[{"role": "user", "content": [{"text": json.dumps(datos, ensure_ascii=False)}]}],
-        inferenceConfig={"maxTokens": 600, "temperature": 0.2},
-    )
-    return validar(_extraer_lista(respuesta), diagnostico)
+
+    def intentar() -> list[str]:
+        respuesta = cliente.converse(
+            modelId=modelo_id,
+            system=[{"text": _INSTRUCCIONES}],
+            messages=[
+                {"role": "user", "content": [{"text": json.dumps(datos, ensure_ascii=False)}]}
+            ],
+            inferenceConfig={"maxTokens": 600, "temperature": 0.2},
+        )
+        return validar(_extraer_lista(respuesta), diagnostico, medicamentos)
+
+    for _ in range(REINTENTOS):
+        try:
+            return intentar()
+        except RedaccionInvalida as error:
+            logger.warning("Se reintenta la redacción: %s", error)
+    return intentar()

@@ -52,11 +52,11 @@ def guiones(consulta: dict[str, Any]) -> dict[str, str]:
 
 
 def grabar(textos: dict[str, str], cliente_polly: Any) -> dict[str, bytes | None]:
-    """Genera los audios. Si Polly falla en uno, queda en None y se sigue."""
+    """Genera los audios. Si Polly falla o devuelve vacío, queda en None y se sigue."""
     sonidos: dict[str, bytes | None] = {}
     for nombre, texto in textos.items():
         try:
-            sonidos[nombre] = sintetizar(texto, cliente_polly)
+            sonidos[nombre] = sintetizar(texto, cliente_polly) or None
         except (BotoCoreError, ClientError):
             logger.warning("Polly no generó el audio %s", nombre, exc_info=True)
             sonidos[nombre] = None

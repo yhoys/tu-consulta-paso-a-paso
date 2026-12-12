@@ -306,3 +306,27 @@ def test_peticiones_validas_para_dynamodb():
         with pytest.raises(ClientError):
             repositorio.aprobar(ID, "v1")
         simulado.assert_no_pending_responses()
+
+
+def test_audio_vacio_queda_en_null(nube):
+    nube.polly.audio = b""
+    consulta = crear()["consulta"]
+    assert consulta["audios"] == {
+        "entender": None, "actuar": [None], "alarmas": None, "recordar": None,
+    }  # fmt: skip
+    assert nube.s3.objetos == {}
+    assert nube.tabla.items[ID]["estado"] == "pendiente"
+
+
+def test_generar_rechaza_medicamentos_del_documento(monkeypatch, nube):
+    leer = generar.leer_documento
+
+    def con_otro_medicamento(bundle):
+        documento = leer(bundle)
+        documento["medicamentos"][0]["nombre"] = "Tratamiento 100 mg"
+        return documento
+
+    monkeypatch.setattr(generar, "leer_documento", con_otro_medicamento)
+    with pytest.raises(ValueError, match="medicamento"):
+        crear()
+    assert nube.tabla.items == {}
