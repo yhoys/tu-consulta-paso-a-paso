@@ -39,3 +39,18 @@ describe('Entender', () => {
     expect(document.activeElement).toBe(pantalla.get('h1').element)
   })
 })
+
+describe('Entender en voz alta', () => {
+  it('ofrece escuchar la explicación con su audio grabado, sin sonar solo', async () => {
+    const consulta = structuredClone(consultas.presion)
+    consulta.audios.entender = '/audios/entender.mp3'
+    simularApi(consulta)
+    const { pantalla } = await montarEn(RUTA)
+    const control = pantalla.getComponent({ name: 'ControlAudio' })
+
+    expect(control.props('url')).toBe('/audios/entender.mp3')
+    for (const frase of ['Qué le encontraron', ...consulta.explicacion]) expect(control.props('texto')).toContain(frase)
+    expect(control.findAll('button').map((b) => b.text())).toEqual(['Escuchar', 'Repetir'])
+    expect(window.speechSynthesis.speak).not.toHaveBeenCalled()
+  })
+})
