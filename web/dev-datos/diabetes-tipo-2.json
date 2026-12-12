@@ -1,0 +1,65 @@
+{
+  "id": "diabetes-tipo-2",
+  "titulo": "Diabetes tipo 2",
+  "paciente": {
+    "nombre": "Julián",
+    "edad": 59
+  },
+  "explicacion": [
+    "Usted tiene diabetes tipo 2.",
+    "Eso significa que hay mucha azúcar en la sangre.",
+    "Con el tratamiento se puede controlar."
+  ],
+  "origen": "manual",
+  "medicamentos": [
+    {
+      "nombre": "Metformina 850 mg",
+      "paraQue": "Baja el azúcar en la sangre.",
+      "cuanto": "1 tableta",
+      "hora": "Con la comida",
+      "frecuencia": "Cada 12 horas"
+    },
+    {
+      "nombre": "Empagliflozina 10 mg",
+      "paraQue": "Baja el azúcar en la sangre.",
+      "cuanto": "1 tableta",
+      "hora": "En la mañana",
+      "frecuencia": "Todos los días"
+    }
+  ],
+  "cuidados": [
+    "Comer con menos azúcar.",
+    "Caminar todos los días."
+  ],
+  "examenes": [
+    "Hemoglobina glicosilada.",
+    "Perfil de grasas."
+  ],
+  "alarmas": [
+    {
+      "titulo": "Confusión o desmayo",
+      "detalle": "No responde como siempre."
+    },
+    {
+      "titulo": "Sudor frío con temblor",
+      "detalle": "Puede ser azúcar muy baja."
+    },
+    {
+      "titulo": "Respiración rápida y profunda",
+      "detalle": "Le falta el aire."
+    }
+  ],
+  "cita": null,
+  "preguntas": [
+    "¿Cuándo debo medirme el azúcar?"
+  ],
+  "audios": {
+    "entender": null,
+    "actuar": [
+      null,
+      null
+    ],
+    "alarmas": null,
+    "recordar": null
+  }
+}

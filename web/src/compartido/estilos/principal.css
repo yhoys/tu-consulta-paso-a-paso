@@ -1,0 +1,5 @@
+/* Todo sale del design system: tema de Tailwind, variables, fuentes locales y componentes. */
+@import "./tokens-tailwind.css";
+@import "./tokens.css";
+@import "./fuentes.css";
+@import "./componentes.css";

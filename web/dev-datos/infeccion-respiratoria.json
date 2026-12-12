@@ -1,0 +1,66 @@
+{
+  "id": "infeccion-respiratoria",
+  "titulo": "Infección respiratoria",
+  "paciente": {
+    "nombre": "Elena",
+    "edad": 74
+  },
+  "explicacion": [
+    "Usted tiene una infección en las vías respiratorias.",
+    "Por eso tiene tos y fiebre.",
+    "Con el tratamiento puede mejorar."
+  ],
+  "origen": "manual",
+  "medicamentos": [
+    {
+      "nombre": "Amoxicilina 500 mg",
+      "paraQue": "Combate la infección.",
+      "cuanto": "1 cápsula",
+      "hora": "Cada 8 horas",
+      "frecuencia": "Por 7 días"
+    },
+    {
+      "nombre": "Acetaminofén 500 mg",
+      "paraQue": "Baja la fiebre.",
+      "cuanto": "1 tableta",
+      "hora": "Solo si hay fiebre",
+      "frecuencia": "Cada 6 horas, máximo 3 días"
+    }
+  ],
+  "cuidados": [
+    "Tomar líquidos.",
+    "Descansar."
+  ],
+  "examenes": [],
+  "alarmas": [
+    {
+      "titulo": "Le cuesta respirar",
+      "detalle": "Aun estando en reposo."
+    },
+    {
+      "titulo": "Fiebre que no baja",
+      "detalle": "A pesar del medicamento."
+    },
+    {
+      "titulo": "Labios morados",
+      "detalle": "O las uñas."
+    },
+    {
+      "titulo": "Confusión",
+      "detalle": "No responde como siempre."
+    }
+  ],
+  "cita": null,
+  "preguntas": [
+    "¿Qué hago si la tos no mejora?"
+  ],
+  "audios": {
+    "entender": null,
+    "actuar": [
+      null,
+      null
+    ],
+    "alarmas": null,
+    "recordar": null
+  }
+}
