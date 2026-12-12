@@ -1,0 +1,22 @@
+{
+  "presion-arterial": [
+    "Su presión está alta.",
+    "Hoy marcó 150/95.",
+    "La meta es bajarla.",
+    "Debe quedar por debajo de 130/80.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento se puede controlar."
+  ],
+  "diabetes-tipo-2": [
+    "Usted tiene diabetes tipo 2.",
+    "El azúcar en su sangre está más alta de lo normal.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento y sus cuidados se puede controlar."
+  ],
+  "infeccion-respiratoria": [
+    "Usted tiene una infección respiratoria.",
+    "Por eso tiene tos y fiebre.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento y el descanso puede mejorar."
+  ]
+}

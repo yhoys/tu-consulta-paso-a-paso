@@ -1,0 +1,148 @@
+{
+  "resourceType": "Bundle",
+  "id": "diabetes-tipo-2",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "name": [
+          {
+            "text": "Julián"
+          }
+        ],
+        "edad": 59
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "text": "DM2"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Azúcar en la sangre"
+        },
+        "valueString": "más alta de lo normal"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Señales de urgencia hoy"
+        },
+        "valueString": "ninguna"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Metformina 850 mg"
+        },
+        "reasonCode": [
+          {
+            "text": "Ayuda a bajar el azúcar en la sangre."
+          }
+        ],
+        "dosageInstruction": [
+          {
+            "doseText": "1 tab",
+            "timingText": "Con el desayuno y con la comida de la noche",
+            "frequencyText": "c/12h VO, con comida"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Empagliflozina 10 mg"
+        },
+        "reasonCode": [
+          {
+            "text": "Ayuda a sacar azúcar por la orina."
+          }
+        ],
+        "dosageInstruction": [
+          {
+            "doseText": "1 tab",
+            "timingText": "En la mañana",
+            "frequencyText": "Todos los días VO"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CarePlan",
+        "title": "Diabetes tipo 2",
+        "activity": [
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Cambiar las bebidas dulces por agua."
+            }
+          },
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Caminar todos los días."
+            }
+          },
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Revisar sus pies cada noche."
+            }
+          },
+          {
+            "detail": {
+              "kind": "examen",
+              "description": "Hemoglobina glicosilada (examen de sangre)."
+            }
+          },
+          {
+            "detail": {
+              "kind": "examen",
+              "description": "Perfil de grasas (examen de sangre)."
+            }
+          }
+        ],
+        "alarmas": [
+          {
+            "titulo": "Confusión o desmayo",
+            "detalle": "No sabe dónde está o no despierta bien."
+          },
+          {
+            "titulo": "Sudor frío con temblor",
+            "detalle": "Puede ser el azúcar muy baja."
+          },
+          {
+            "titulo": "Respiración rápida y profunda",
+            "detalle": "Aun estando en reposo."
+          }
+        ],
+        "preguntas": [
+          "¿Cuándo me hago los exámenes?",
+          "¿Qué hago si olvido una pastilla?",
+          "¿Qué alimentos debo cuidar?"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "start": "2027-01-19T10:00:00-05:00",
+        "description": "Control de azúcar y revisión de exámenes"
+      }
+    }
+  ]
+}
