@@ -1,0 +1,74 @@
+{
+  "id": "infeccion-respiratoria",
+  "titulo": "Infección respiratoria",
+  "paciente": {
+    "nombre": "Elena",
+    "edad": 74
+  },
+  "medicamentos": [
+    {
+      "nombre": "Amoxicilina 500 mg",
+      "paraQue": "Combate la infección.",
+      "cuanto": "1 cápsula",
+      "hora": "6:00 de la mañana, 2:00 de la tarde y 10:00 de la noche",
+      "frecuencia": "Cada 8 horas por la boca por 7 días"
+    },
+    {
+      "nombre": "Acetaminofén 500 mg",
+      "paraQue": "Baja la fiebre.",
+      "cuanto": "1 tableta",
+      "hora": "Solo si tiene fiebre",
+      "frecuencia": "Cada 6 horas por la boca, máximo 3 días"
+    }
+  ],
+  "cuidados": [
+    "Tomar líquidos con frecuencia.",
+    "Descansar en casa.",
+    "Lavarse las manos y cubrirse al toser."
+  ],
+  "examenes": [],
+  "alarmas": [
+    {
+      "titulo": "Le cuesta respirar",
+      "detalle": "Respira rápido o se ahoga."
+    },
+    {
+      "titulo": "Fiebre que no baja",
+      "detalle": "Sigue aun después de tratarla."
+    },
+    {
+      "titulo": "Labios morados",
+      "detalle": "O la punta de los dedos morada."
+    },
+    {
+      "titulo": "Confusión",
+      "detalle": "Está desorientada o muy dormida."
+    }
+  ],
+  "cita": {
+    "fecha": "Martes 22 de diciembre de 2026",
+    "hora": "8:00 de la mañana",
+    "motivo": "Control de la infección"
+  },
+  "preguntas": [
+    "¿Cuándo puedo volver a mis actividades?",
+    "¿Qué hago si la tos no se quita?",
+    "¿Debo seguir el antibiótico si ya me siento bien?"
+  ],
+  "explicacion": [
+    "Usted tiene una infección respiratoria.",
+    "Por eso tiene tos y fiebre.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento puede mejorar."
+  ],
+  "origen": "manual",
+  "audios": {
+    "entender": null,
+    "actuar": [
+      null,
+      null
+    ],
+    "alarmas": null,
+    "recordar": null
+  }
+}

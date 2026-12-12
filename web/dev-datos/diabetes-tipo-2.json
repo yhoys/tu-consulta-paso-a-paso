@@ -1,0 +1,73 @@
+{
+  "id": "diabetes-tipo-2",
+  "titulo": "Diabetes tipo 2",
+  "paciente": {
+    "nombre": "Julián",
+    "edad": 59
+  },
+  "medicamentos": [
+    {
+      "nombre": "Metformina 850 mg",
+      "paraQue": "Ayuda a bajar el azúcar en la sangre.",
+      "cuanto": "1 tableta",
+      "hora": "Con el desayuno y con la comida de la noche",
+      "frecuencia": "Cada 12 horas por la boca, con comida"
+    },
+    {
+      "nombre": "Empagliflozina 10 mg",
+      "paraQue": "Ayuda a sacar azúcar por la orina.",
+      "cuanto": "1 tableta",
+      "hora": "En la mañana",
+      "frecuencia": "Todos los días por la boca"
+    }
+  ],
+  "cuidados": [
+    "Cambiar las bebidas dulces por agua.",
+    "Caminar todos los días.",
+    "Revisar sus pies cada noche."
+  ],
+  "examenes": [
+    "Hemoglobina glicosilada (examen de sangre).",
+    "Perfil de grasas (examen de sangre)."
+  ],
+  "alarmas": [
+    {
+      "titulo": "Confusión o desmayo",
+      "detalle": "No sabe dónde está o no despierta bien."
+    },
+    {
+      "titulo": "Sudor frío con temblor",
+      "detalle": "Puede ser el azúcar muy baja."
+    },
+    {
+      "titulo": "Respiración rápida y profunda",
+      "detalle": "Aun estando en reposo."
+    }
+  ],
+  "cita": {
+    "fecha": "Martes 19 de enero de 2027",
+    "hora": "10:00 de la mañana",
+    "motivo": "Control de azúcar y revisión de exámenes"
+  },
+  "preguntas": [
+    "¿Cuándo me hago los exámenes?",
+    "¿Qué hago si olvido una pastilla?",
+    "¿Qué alimentos debo cuidar?"
+  ],
+  "explicacion": [
+    "Usted tiene diabetes tipo 2.",
+    "El azúcar en su sangre está más alta de lo normal.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento y sus cuidados se puede controlar."
+  ],
+  "origen": "manual",
+  "audios": {
+    "entender": null,
+    "actuar": [
+      null,
+      null
+    ],
+    "alarmas": null,
+    "recordar": null
+  }
+}

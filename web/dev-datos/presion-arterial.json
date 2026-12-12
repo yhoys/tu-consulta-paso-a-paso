@@ -1,0 +1,68 @@
+{
+  "id": "presion-arterial",
+  "titulo": "Control de presión arterial",
+  "paciente": {
+    "nombre": "Rosa",
+    "edad": 68
+  },
+  "medicamentos": [
+    {
+      "nombre": "Losartán 50 mg",
+      "paraQue": "Baja la presión.",
+      "cuanto": "1 tableta",
+      "hora": "8:00 de la mañana",
+      "frecuencia": "Todos los días"
+    }
+  ],
+  "cuidados": [
+    "Comer con menos sal.",
+    "Caminar 30 minutos, 5 días a la semana.",
+    "Medir la presión cada mañana y anotarla."
+  ],
+  "examenes": [],
+  "alarmas": [
+    {
+      "titulo": "Dolor en el pecho",
+      "detalle": "Presión o ardor que no se quita."
+    },
+    {
+      "titulo": "Le cuesta respirar",
+      "detalle": "Aun estando en reposo."
+    },
+    {
+      "titulo": "Dolor de cabeza muy fuerte",
+      "detalle": "Empieza de repente."
+    },
+    {
+      "titulo": "No puede hablar o mover un lado",
+      "detalle": "Cara, brazo o pierna."
+    }
+  ],
+  "cita": {
+    "fecha": "Martes 12 de enero de 2027",
+    "hora": "9:30 de la mañana",
+    "motivo": "Control de presión"
+  },
+  "preguntas": [
+    "¿Puedo tomar las pastillas con comida?",
+    "¿Cada cuánto me mido la presión?",
+    "¿Qué hago si olvido una dosis?"
+  ],
+  "explicacion": [
+    "Su presión está alta.",
+    "Hoy marcó 150/95.",
+    "La meta es bajarla.",
+    "Debe quedar por debajo de 130/80.",
+    "Hoy no hubo señales de urgencia.",
+    "Con el tratamiento se puede controlar."
+  ],
+  "origen": "manual",
+  "audios": {
+    "entender": null,
+    "actuar": [
+      null
+    ],
+    "alarmas": null,
+    "recordar": null
+  }
+}
