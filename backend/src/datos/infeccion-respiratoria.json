@@ -1,0 +1,140 @@
+{
+  "resourceType": "Bundle",
+  "id": "infeccion-respiratoria",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "name": [
+          {
+            "text": "Elena"
+          }
+        ],
+        "edad": 74
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "text": "IRA"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Síntomas"
+        },
+        "valueString": "tos y fiebre"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Señales de urgencia hoy"
+        },
+        "valueString": "ninguna"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Amoxicilina 500 mg"
+        },
+        "reasonCode": [
+          {
+            "text": "Combate la infección."
+          }
+        ],
+        "dosageInstruction": [
+          {
+            "doseText": "1 cápsula",
+            "timingText": "6:00 de la mañana, 2:00 de la tarde y 10:00 de la noche",
+            "frequencyText": "c/8h VO por 7 días"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Acetaminofén 500 mg"
+        },
+        "reasonCode": [
+          {
+            "text": "Baja la fiebre."
+          }
+        ],
+        "dosageInstruction": [
+          {
+            "doseText": "1 tab",
+            "timingText": "Solo si tiene fiebre",
+            "frequencyText": "c/6h VO, máximo 3 días"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CarePlan",
+        "title": "Infección respiratoria",
+        "activity": [
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Tomar líquidos con frecuencia."
+            }
+          },
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Descansar en casa."
+            }
+          },
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Lavarse las manos y cubrirse al toser."
+            }
+          }
+        ],
+        "alarmas": [
+          {
+            "titulo": "Le cuesta respirar",
+            "detalle": "Respira rápido o se ahoga."
+          },
+          {
+            "titulo": "Fiebre que no baja",
+            "detalle": "Sigue aun después de tratarla."
+          },
+          {
+            "titulo": "Labios morados",
+            "detalle": "O la punta de los dedos morada."
+          },
+          {
+            "titulo": "Confusión",
+            "detalle": "Está desorientada o muy dormida."
+          }
+        ],
+        "preguntas": [
+          "¿Cuándo puedo volver a mis actividades?",
+          "¿Qué hago si la tos no se quita?",
+          "¿Debo seguir el antibiótico si ya me siento bien?"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "start": "2026-12-22T08:00:00-05:00",
+        "description": "Control de la infección"
+      }
+    }
+  ]
+}

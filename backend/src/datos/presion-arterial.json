@@ -1,0 +1,129 @@
+{
+  "resourceType": "Bundle",
+  "id": "presion-arterial",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Patient",
+        "name": [
+          {
+            "text": "Rosa"
+          }
+        ],
+        "edad": 68
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Condition",
+        "code": {
+          "text": "HTA"
+        }
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Presión de hoy"
+        },
+        "valueString": "150/95"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Meta de presión"
+        },
+        "valueString": "por debajo de 130/80"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "code": {
+          "text": "Señales de urgencia hoy"
+        },
+        "valueString": "ninguna"
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationRequest",
+        "medicationCodeableConcept": {
+          "text": "Losartán 50 mg"
+        },
+        "reasonCode": [
+          {
+            "text": "Baja la presión."
+          }
+        ],
+        "dosageInstruction": [
+          {
+            "doseText": "1 tab",
+            "timingText": "8:00 de la mañana",
+            "frequencyText": "Todos los días"
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "CarePlan",
+        "title": "Control de presión arterial",
+        "activity": [
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Comer con menos sal."
+            }
+          },
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Caminar 30 minutos, 5 días a la semana."
+            }
+          },
+          {
+            "detail": {
+              "kind": "cuidado",
+              "description": "Medir la presión cada mañana y anotarla."
+            }
+          }
+        ],
+        "alarmas": [
+          {
+            "titulo": "Dolor en el pecho",
+            "detalle": "Presión o ardor que no se quita."
+          },
+          {
+            "titulo": "Le cuesta respirar",
+            "detalle": "Aun estando en reposo."
+          },
+          {
+            "titulo": "Dolor de cabeza muy fuerte",
+            "detalle": "Empieza de repente."
+          },
+          {
+            "titulo": "No puede hablar o mover un lado",
+            "detalle": "Cara, brazo o pierna."
+          }
+        ],
+        "preguntas": [
+          "¿Puedo tomar las pastillas con comida?",
+          "¿Cada cuánto me mido la presión?",
+          "¿Qué hago si olvido una dosis?"
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "Appointment",
+        "start": "2027-01-12T09:30:00-05:00",
+        "description": "Control de presión"
+      }
+    }
+  ]
+}
