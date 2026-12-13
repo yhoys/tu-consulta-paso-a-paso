@@ -159,6 +159,14 @@ def test_cabeceras(nube):
     assert fallo["headers"]["cache-control"] == "no-store"
 
 
+def test_el_404_de_una_consulta_pendiente_no_se_guarda():
+    # Si se guardara, al aprobarla el paciente seguiría viendo "no encontrada".
+    crear()
+    respuesta = consultar.handler(evento(ID), None)
+    assert respuesta["statusCode"] == 404
+    assert respuesta["headers"]["cache-control"] == "no-store"
+
+
 def test_generar_devuelve_version_y_consulta(nube):
     resultado = crear()
     assert len(resultado["version"]) >= 16

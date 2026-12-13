@@ -35,7 +35,8 @@ def handler(evento: dict[str, Any], contexto: object) -> dict[str, Any]:
         registro = Repositorio(aws.tabla()).obtener(id_consulta)
         if not registro or registro.get("estado") != APROBADO:
             return _error(404, "no_encontrada")
-        # max-age=0: el navegador no la guarda. s-maxage=30: CloudFront sí, 30 segundos.
+        # max-age=0: el navegador puede guardarla, pero vuelve a preguntar antes de usarla.
+        # s-maxage=30: CloudFront la entrega sin preguntar durante 30 segundos.
         return _respuesta(200, registro["consulta"], cache="public, max-age=0, s-maxage=30")
     except Exception:
         # Al público nunca se le muestran detalles; quedan en los registros.

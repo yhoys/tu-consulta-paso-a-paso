@@ -230,8 +230,9 @@ def test_cache_corta_para_la_api(plantilla):
         "EnableAcceptEncodingGzip": True,
         "EnableAcceptEncodingBrotli": True,
     }
-    # Los nombres de política son únicos en toda la cuenta.
+    # Los nombres de política son únicos en toda la cuenta, también entre regiones.
     assert "${AWS::StackName}" in p["Name"]["Sub"]
+    assert "${AWS::Region}" in p["Name"]["Sub"]
 
 
 # Operación y costo
