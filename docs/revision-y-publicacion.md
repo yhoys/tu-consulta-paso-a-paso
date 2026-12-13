@@ -2,6 +2,8 @@
 
 "Tu consulta, paso a paso" es una demostración con datos inventados. Esta guía explica cómo preparar una consulta, revisarla, publicarla y guardar una copia.
 
+> **Aviso: los comandos de esta guía todavía no se han probado contra AWS.** Solo se ensayaron en el computador, con un servidor de prueba que imita las respuestas. Revise cada resultado antes de seguir.
+
 Hay tres consultas:
 
 | Nombre que se usa en los comandos | Tema |
@@ -31,6 +33,43 @@ Solo la explicación la redacta la IA (Amazon Bedrock) o una persona (origen `ma
 
 El documento de cada consulta está en `backend/src/datos/<nombre-de-la-consulta>.json`.
 
+### Cómo leer el documento
+
+El documento está escrito en formato técnico, así que no se ve igual que la consulta. Estas diferencias son correctas.
+
+**Abreviaturas** (el sistema las traduce con esta tabla fija):
+
+| En el documento | En la consulta |
+|---|---|
+| `tab` | tableta |
+| `c/6h` | cada 6 horas |
+| `c/8h` | cada 8 horas |
+| `c/12h` | cada 12 horas |
+| `VO` | por la boca |
+| `HTA` | presión alta |
+| `DM2` | diabetes tipo 2 |
+| `IRA` | infección respiratoria |
+
+**La cita** (`start`): `2027-01-12T09:30:00-05:00` quiere decir año 2027, mes 01 (enero), día 12, a las 9:30. La hora va de 0 a 24: `14:00` son las 2 de la tarde. El `-05:00` es la zona horaria y no cambia la hora. El día de la semana no está en el documento: compruébelo en un calendario.
+
+**Dónde está cada cosa:**
+
+| En la consulta | En el documento |
+|---|---|
+| Nombre del medicamento | `medicationCodeableConcept` |
+| Para qué es | `reasonCode` |
+| Cuánto | `doseText` |
+| A qué hora | `timingText` |
+| Cada cuánto | `frequencyText` |
+| Cuidados y exámenes | `activity` |
+| Alarmas | `alarmas` |
+| Preguntas | `preguntas` |
+| Cita | `Appointment` |
+
+Algunos textos aparecen en la consulta con la primera letra en mayúscula.
+
+### La lista
+
 Copie esta lista para **cada consulta**, antes de aprobarla:
 
 Consulta: ______________  Versión revisada: ______________  Fecha: ______________
@@ -42,7 +81,7 @@ Consulta: ______________  Versión revisada: ______________  Fecha: ____________
 - [ ] No hay consejos, órdenes ni recomendaciones.
 - [ ] Las cifras son iguales a las del documento.
 
-**Lo copiado del documento**
+**Lo copiado del documento** ("igual" quiere decir que dice lo mismo, con las abreviaturas traducidas)
 - [ ] Medicamentos: nombre, para qué es, cuánto y cada cuánto son iguales.
 - [ ] Los horarios son iguales.
 - [ ] Las señales de alarma son iguales y están todas.
@@ -64,15 +103,13 @@ Los audios agregan algunas frases fijas, y eso es normal:
 
 Si falta un audio, la página usa la voz del navegador sin avisar. Por eso se revisa en los archivos y no solo escuchando la página.
 
-> **Ojo con las explicaciones escritas a mano** (`explicaciones-manuales.json`): al escribir esta guía, algunas terminan con frases como "Con el tratamiento se puede controlar". El documento no dice eso. Según esta lista es una promesa agregada: decida si se corrige antes de aprobar.
+> **Ojo con las explicaciones escritas a mano** (`explicaciones-manuales.json`): al escribir esta guía, las tres terminan con una frase como "Con el tratamiento se puede controlar" o "puede mejorar". El documento no dice eso. Según esta lista es una promesa agregada: decida si se corrige antes de aprobar.
 
 ## 3. Comandos para generar y aprobar
 
-> **Aviso: estos comandos todavía no se han probado contra AWS.** Revise cada resultado antes de seguir.
-
 ### Preparar la ventana (una vez cada vez que abra PowerShell)
 
-Use **PowerShell 7.4 o más nuevo** (el programa `pwsh`). No use "Windows PowerShell" 5.1: guarda los archivos en otro formato y la restauración falla. Para saber cuál tiene abierto, escriba `$PSVersionTable.PSVersion`.
+Use **PowerShell 7.4 o más nuevo** (el programa `pwsh`; solo se ensayó con la 7.7). No use "Windows PowerShell" 5.1: guarda los archivos en otro formato y la restauración falla. Para saber cuál tiene abierto, escriba `$PSVersionTable.PSVersion`.
 
 Cambie `<nombre-del-stack>` por el nombre real (el "stack" es el paquete de recursos del proyecto en AWS).
 
@@ -105,13 +142,14 @@ El pedido va en un archivo, para no pelear con las comillas en PowerShell.
 
 ```powershell
 $id = "presion-arterial"
+$origen = "bedrock"
 
-[IO.File]::WriteAllText("$PWD\evento.json", '{"id":"presion-arterial","origen":"bedrock"}')
+[IO.File]::WriteAllText("$PWD\evento.json", (@{ id = $id; origen = $origen } | ConvertTo-Json -Compress))
 
 aws lambda invoke --function-name $generar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://evento.json --profile admin-personal --region us-east-1 "generada-$id.json"
 ```
 
-El nombre de la consulta aparece en `$id` y dentro del pedido: **cambie los dos**.
+El archivo `evento.json` tiene la forma `{"id": "...", "origen": "..."}`.
 
 > **Muy importante:** si en la pantalla aparece `FunctionError`, **falló**, aunque el comando parezca terminar bien. Abra el archivo de respuesta para ver el motivo. Los errores al generar o aprobar también envían un correo de alarma.
 
