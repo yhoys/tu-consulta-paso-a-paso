@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { consultas, respuesta, simularApi } from '../../pruebas/montar'
-import { ConsultaNoDisponible, obtenerConsulta } from './api'
+import { ConsultaNoDisponible, ConsultaSinPublicar, obtenerConsulta } from './api'
 
 describe('obtenerConsulta', () => {
   it('pide la consulta al mismo dominio y la devuelve', async () => {
@@ -12,6 +12,14 @@ describe('obtenerConsulta', () => {
   it.each([404, 500])('un %i lanza ConsultaNoDisponible', async (status) => {
     vi.stubGlobal('fetch', async () => respuesta({ error: 'x' }, status))
     await expect(obtenerConsulta('presion-arterial')).rejects.toBeInstanceOf(ConsultaNoDisponible)
+  })
+
+  it('solo un 404 significa que la consulta todavía no está publicada', async () => {
+    vi.stubGlobal('fetch', async () => respuesta({ error: 'x' }, 404))
+    await expect(obtenerConsulta('presion-arterial')).rejects.toBeInstanceOf(ConsultaSinPublicar)
+
+    vi.stubGlobal('fetch', async () => respuesta({ error: 'x' }, 500))
+    await expect(obtenerConsulta('presion-arterial')).rejects.not.toBeInstanceOf(ConsultaSinPublicar)
   })
 
   it('un error de red lanza ConsultaNoDisponible', async () => {
