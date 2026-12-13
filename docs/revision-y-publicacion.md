@@ -29,7 +29,7 @@ Solo la explicación la redacta la IA (Amazon Bedrock) o una persona (origen `ma
 
 ## 2. Lista de revisión
 
-**El filtro automático no sabe si una frase es verdadera.** Revisa cosas de forma: cantidad y largo de las frases, palabras de consejo o de medicamentos y cifras que no estén en el documento. En una prueba con el caso de presión arterial, el filtro **aceptó** "Su presión está baja", "Hoy hubo señales de urgencia" y "Usted no tiene presión alta". Las tres dicen lo contrario del documento. **La revisión de una persona es el control real**, y aun así conviene leer con calma: la IA puede equivocarse.
+**El filtro automático no sabe si una frase es verdadera.** Revisa cosas de forma: cantidad y largo de las frases, palabras de consejo o de medicamentos y cifras que no estén en las observaciones del documento. En una prueba con el caso de presión arterial, el filtro **aceptó** "Su presión está baja", "Hoy hubo señales de urgencia" y "Usted no tiene presión alta". Las tres dicen lo contrario del documento. **La revisión de una persona es el control real**, y aun así conviene leer con calma: la IA puede equivocarse.
 
 El documento de cada consulta está en `backend/src/datos/<nombre-de-la-consulta>.json`.
 
@@ -50,12 +50,15 @@ El documento está escrito en formato técnico, así que no se ve igual que la c
 | `DM2` | diabetes tipo 2 |
 | `IRA` | infección respiratoria |
 
-**La cita** (`start`): `2027-01-12T09:30:00-05:00` quiere decir año 2027, mes 01 (enero), día 12, a las 9:30. La hora va de 0 a 24: `14:00` son las 2 de la tarde. El `-05:00` es la zona horaria y no cambia la hora. El día de la semana no está en el documento: compruébelo en un calendario.
+**La cita** (`start`): `2027-01-12T09:30:00-05:00` quiere decir año 2027, mes 01 (enero), día 12, a las 9:30. La hora va de 0 a 23: `14:00` son las 2 de la tarde. El `-05:00` es la zona horaria y no cambia la hora. El día de la semana no está en el documento: compruébelo en un calendario.
 
 **Dónde está cada cosa:**
 
 | En la consulta | En el documento |
 |---|---|
+| Explicación | `Condition` y `Observation` |
+| Título | `title` |
+| Nombre y edad del paciente | `Patient` |
 | Nombre del medicamento | `medicationCodeableConcept` |
 | Para qué es | `reasonCode` |
 | Cuánto | `doseText` |
@@ -76,12 +79,14 @@ Consulta: ______________  Versión revisada: ______________  Fecha: ____________
 
 **La explicación**
 - [ ] Cada frase está respaldada por el documento.
+- [ ] No falta ningún dato del diagnóstico ni de las observaciones.
 - [ ] No hay un "no" de más o de menos que cambie el sentido.
 - [ ] No se agregaron diagnósticos ni promesas.
 - [ ] No hay consejos, órdenes ni recomendaciones.
 - [ ] Las cifras son iguales a las del documento.
 
 **Lo copiado del documento** ("igual" quiere decir que dice lo mismo, con las abreviaturas traducidas)
+- [ ] El título, el nombre del paciente y la edad son iguales.
 - [ ] Medicamentos: nombre, para qué es, cuánto y cada cuánto son iguales.
 - [ ] Los horarios son iguales.
 - [ ] Las señales de alarma son iguales y están todas.
@@ -97,13 +102,20 @@ Si una casilla no se puede marcar, **no apruebe**.
 
 Los audios agregan algunas frases fijas, y eso es normal:
 
-- Los de medicamentos (`actuar-1`, `actuar-2`...) dicen "Cuánto", "A qué hora" y "Cada cuánto". El último también lee los cuidados y exámenes.
+- Los de medicamentos (`actuar-1`, `actuar-2`...) dicen "Cuánto", "A qué hora" y "Cada cuánto". El último también lee los cuidados y exámenes, anunciados con "Sus cuidados" y "Sus exámenes".
 - El de alarmas empieza con "Si le pasa cualquiera de estas cosas, llame al 123".
-- El de recordar lee la cita y las preguntas para el médico.
+- El de recordar lee la cita, anunciada con "Próxima cita", y luego "Preguntas para el médico".
 
 Si falta un audio, la página usa la voz del navegador sin avisar. Por eso se revisa en los archivos y no solo escuchando la página.
 
-> **Ojo con las explicaciones escritas a mano** (`explicaciones-manuales.json`): al escribir esta guía, las tres terminan con una frase como "Con el tratamiento se puede controlar" o "puede mejorar". El documento no dice eso. Según esta lista es una promesa agregada: decida si se corrige antes de aprobar.
+Las explicaciones escritas a mano (`explicaciones-manuales.json`) solo cuentan el diagnóstico y las observaciones, sin prometer resultados. Revíselas con la misma lista. Si alguna frase promete algo ("se puede controlar", "puede mejorar"), **no la apruebe**.
+
+### Cómo corregir un texto
+
+- **Falla una frase de la IA:** genere de nuevo y revise otra vez.
+- **Falla un dato copiado o una frase escrita a mano:** corrija el archivo en `backend/src/datos/`. Esos archivos viajan dentro de la función de AWS (Lambda), así que guardarlos en su computador no basta: **vuelva a desplegar** (publicar el cambio en AWS), y después genere, revise y apruebe.
+
+Si la consulta ya estaba publicada, guarde una copia antes (sección 4). Cuando apruebe la corrección, haga una copia nueva.
 
 ## 3. Comandos para generar y aprobar
 
@@ -111,7 +123,11 @@ Si falta un audio, la página usa la voz del navegador sin avisar. Por eso se re
 
 Use **PowerShell 7.4 o más nuevo** (el programa `pwsh`; solo se ensayó con la 7.7). No use "Windows PowerShell" 5.1: guarda los archivos en otro formato y la restauración falla. Para saber cuál tiene abierto, escriba `$PSVersionTable.PSVersion`.
 
-Cambie `<nombre-del-stack>` por el nombre real (el "stack" es el paquete de recursos del proyecto en AWS).
+Cambie `<nombre-del-stack>` por el nombre real (el "stack" es el paquete de recursos del proyecto en AWS). Si no lo sabe, este comando lo busca:
+
+```powershell
+aws cloudformation describe-stacks --query "Stacks[?contains(to_string(Description), 'Tu consulta')].StackName" --output text --profile admin-personal --region us-east-1
+```
 
 ```powershell
 # Carpeta de trabajo, fuera del repositorio
@@ -136,6 +152,8 @@ Si dice que la sesión venció: `aws login --profile admin-personal`.
 
 ### Generar
 
+> **Recuerde:** si la consulta ya está publicada, generar la **retira** hasta que la apruebe otra vez. Guarde una copia antes (sección 4).
+
 Elija la consulta y el origen: `bedrock` (la redacta la IA) o `manual` (texto escrito a mano).
 
 El pedido va en un archivo, para no pelear con las comillas en PowerShell.
@@ -146,12 +164,19 @@ $origen = "bedrock"
 
 [IO.File]::WriteAllText("$PWD\evento.json", (@{ id = $id; origen = $origen } | ConvertTo-Json -Compress))
 
+# Borra la respuesta anterior, para no confundirla con la nueva
+Remove-Item "generada-$id.json" -ErrorAction SilentlyContinue
+
 aws lambda invoke --function-name $generar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://evento.json --profile admin-personal --region us-east-1 "generada-$id.json"
 ```
 
 El archivo `evento.json` tiene la forma `{"id": "...", "origen": "..."}`.
 
-> **Muy importante:** si en la pantalla aparece `FunctionError`, **falló**, aunque el comando parezca terminar bien. Abra el archivo de respuesta para ver el motivo. Los errores al generar o aprobar también envían un correo de alarma.
+> **Muy importante:** hay dos señales de fallo, al generar y al aprobar:
+> - `FunctionError` en la pantalla: **falló**, aunque el comando parezca terminar bien. El archivo de respuesta dice el motivo.
+> - Una línea que empieza con `aws: [ERROR]` (por ejemplo, sesión vencida): el pedido **no se completó**. Si no se creó el archivo de respuesta, no hay nada nuevo.
+>
+> Los errores de la función también envían un correo de alarma, pero solo si alguien confirmó la suscripción (AWS manda un correo para confirmarla).
 
 ### Leer y escuchar lo que quedó pendiente
 
@@ -183,6 +208,8 @@ $version = "<version-revisada>"
 
 [IO.File]::WriteAllText("$PWD\aprobar.json", (@{ id = $id; version = $version } | ConvertTo-Json -Compress))
 
+Remove-Item "aprobada-$id.json" -ErrorAction SilentlyContinue
+
 aws lambda invoke --function-name $aprobar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://aprobar.json --profile admin-personal --region us-east-1 "aprobada-$id.json"
 
 Get-Content "aprobada-$id.json" -Encoding utf8
@@ -193,11 +220,13 @@ El archivo `aprobar.json` tiene la forma `{"id": "...", "version": "..."}`.
 - Si salió bien, verá `{"estado": "aprobado"}` y no aparecerá `FunctionError`.
 - Si aparece `VersionNoCoincide`, el código no es el que está guardado (está mal copiado o alguien generó de nuevo). No se publicó nada: revise la versión más reciente.
 
-Después, recargue la página. El cambio puede tardar hasta un minuto en verse.
+Después, recargue la página. El cambio puede tardar hasta 30 segundos, y una pestaña que ya estaba abierta sigue mostrando lo anterior hasta que la recargue. Lo mismo pasa cuando una consulta se retira.
 
 ## 4. Copia de seguridad
 
 Haga la copia **apenas apruebe las tres consultas**. Es como sacarle fotocopia a un documento firmado.
+
+Si abrió una ventana nueva, primero repita "Preparar la ventana" (sección 3).
 
 ### Saber el nombre de la tabla
 
@@ -225,7 +254,7 @@ foreach ($c in "presion-arterial", "diabetes-tipo-2", "infeccion-respiratoria") 
 
 Compruebe:
 
-- Las tres dicen `estado: aprobado`. Si una dice `pendiente` o sale vacía, **esa copia no sirve**.
+- Las tres dicen `estado: aprobado`. Si una dice `pendiente`, o el estado sale en blanco (copia vacía), **esa copia no sirve**.
 - Abra un archivo: debe leerse "presión", no algo como "presiÃ³n" o con signos raros.
 
 Las copias quedan en su carpeta personal, **fuera del repositorio**. No las suba a ningún lado.
@@ -234,26 +263,40 @@ Las copias quedan en su carpeta personal, **fuera del repositorio**. No las suba
 
 ### Restaurar
 
-> **Advertencia:** restaurar **escribe directo en la base de datos**, sin pasar por la revisión. Si la copia dice `aprobado`, los pacientes la ven enseguida. Restaure **solo una copia que usted ya había aprobado**, y no edite el archivo.
+> **Advertencia:** restaurar **reemplaza toda la consulta actual** por la de la copia. **Si corrigió algo después de hacer la copia, esa corrección se pierde.** Además escribe directo en la base de datos, sin pasar por la revisión: los pacientes la ven enseguida. Use **la copia más reciente** que usted ya había aprobado, y no edite el archivo.
 
 Si abrió una ventana nueva, primero repita "Preparar la ventana" (sección 3) y "Saber el nombre de la tabla".
 
-```powershell
-# Elija la carpeta de la copia y la consulta
-$archivo = "$HOME\copias-consultas\<carpeta-de-la-copia>\presion-arterial.json"
+**Primero compare.** Este bloque guarda lo que hay ahora en la tabla y lo muestra junto a la copia. Todavía no cambia nada.
 
-# Mire antes de restaurar: debe decir "aprobado"
+```powershell
+# Las carpetas de copias: la última de la lista es la más reciente
+Get-ChildItem "$HOME\copias-consultas" -Directory | Sort-Object Name | Select-Object Name
+
+# Elija la consulta y la carpeta de la copia
+$id = "presion-arterial"
+$archivo = "$HOME\copias-consultas\<carpeta-de-la-copia>\$id.json"
+
+# Copia de lo que hay ahora, por si necesita volver atrás
+$antes = "$HOME\copias-consultas\antes-de-restaurar-$id-$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss').json"
+[IO.File]::WriteAllText("$PWD\clave.json", "{`"id`":{`"S`":`"$id`"}}")
+aws dynamodb get-item --table-name $tabla --key file://clave.json --consistent-read --query Item --output json --profile admin-personal --region us-east-1 > $antes
+
+$actual = Get-Content $antes -Raw -Encoding utf8 | ConvertFrom-Json
 $copia = Get-Content $archivo -Raw -Encoding utf8 | ConvertFrom-Json
-$copia.id.S; $copia.estado.S; $copia.version.S
+"En la tabla -> estado: $($actual.estado.S), versión: $($actual.version.S)"
+"En la copia -> estado: $($copia.estado.S), versión: $($copia.version.S)"
 ```
 
-Si es la copia correcta:
+**Deténgase** si la copia no dice `aprobado`, o si alguna línea sale en blanco o aparece `aws: [ERROR]`.
+
+Si de verdad quiere cambiar lo de la tabla por lo de la copia:
 
 ```powershell
 aws dynamodb put-item --table-name $tabla --item "file://$archivo" --profile admin-personal --region us-east-1
 ```
 
-Si no aparece ningún error, abra la página y compruebe que la consulta volvió (espere un minuto y recargue).
+Si no aparece ningún error, espere 30 segundos, recargue la página y compruebe la consulta.
 
 ### Por qué la copia sigue funcionando
 
