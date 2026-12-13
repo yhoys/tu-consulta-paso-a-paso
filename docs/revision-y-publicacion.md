@@ -290,6 +290,9 @@ $copia = Get-Content $archivo -Raw -Encoding utf8 | ConvertFrom-Json
 
 **Deténgase** si la copia no dice `aprobado`, o si alguna línea sale en blanco o aparece `aws: [ERROR]`.
 
+- **Misma versión en las dos líneas y ambas `aprobado`:** no hace falta restaurar.
+- **La tabla dice `aprobado` con otra versión:** son aprobaciones distintas. Si la de la tabla es posterior a su copia, restaurar la borra. Siga solo si está seguro.
+
 Si de verdad quiere cambiar lo de la tabla por lo de la copia:
 
 ```powershell
