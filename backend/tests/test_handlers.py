@@ -295,7 +295,19 @@ def test_peticiones_validas_para_dynamodb():
     with Stubber(tabla.meta.client) as simulado:
         simulado.add_response("put_item", {})
         simulado.add_response("get_item", {})
-        simulado.add_response("update_item", {})
+        # La respuesta exitosa exige la condición: sin ella se publicaría una versión no leída.
+        simulado.add_response(
+            "update_item",
+            {},
+            {
+                "TableName": "tabla-de-prueba",
+                "Key": {"id": ID},
+                "UpdateExpression": "SET #estado = :estado",
+                "ConditionExpression": "#version = :version",
+                "ExpressionAttributeNames": {"#estado": "estado", "#version": "version"},
+                "ExpressionAttributeValues": {":estado": "aprobado", ":version": "v1"},
+            },
+        )
         simulado.add_client_error("update_item", "ConditionalCheckFailedException")
         simulado.add_client_error("update_item", "ProvisionedThroughputExceededException")
         repositorio.guardar_pendiente(ID, "v1", {"paciente": {"edad": 68}})
