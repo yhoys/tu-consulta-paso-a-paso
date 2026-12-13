@@ -1,5 +1,6 @@
 import io
 import json
+from pathlib import Path
 from typing import Any
 
 import boto3
@@ -14,6 +15,7 @@ import generar
 from repositorio import Repositorio, VersionNoCoincide
 
 ID = "presion-arterial"
+DEV_DATOS = Path(__file__).resolve().parents[2] / "web" / "dev-datos"
 
 
 def error_aws(codigo: str, operacion: str) -> ClientError:
@@ -143,6 +145,17 @@ def test_los_tres_cumplen_el_contrato(id_consulta):
     }  # fmt: skip
     assert set(cuerpo["audios"]) == {"entender", "actuar", "alarmas", "recordar"}
     assert len(cuerpo["audios"]["actuar"]) == len(cuerpo["medicamentos"])
+
+
+@pytest.mark.parametrize(
+    "id_consulta", ["presion-arterial", "diabetes-tipo-2", "infeccion-respiratoria"]
+)
+def test_la_explicacion_manual_no_promete_resultados(id_consulta):
+    explicacion = crear(id_consulta=id_consulta)["consulta"]["explicacion"]
+    for promesa in ("se puede controlar", "puede mejorar"):
+        assert not [frase for frase in explicacion if promesa in frase.lower()]
+    desarrollo = json.loads((DEV_DATOS / f"{id_consulta}.json").read_text(encoding="utf-8"))
+    assert explicacion == desarrollo["explicacion"]
 
 
 def test_cabeceras(nube):
@@ -354,7 +367,7 @@ def test_generar_rechaza_medicamentos_del_documento(monkeypatch, nube):
 
     def con_otro_medicamento(bundle):
         documento = leer(bundle)
-        documento["medicamentos"][0]["nombre"] = "Tratamiento 100 mg"
+        documento["medicamentos"][0]["nombre"] = "Presión 100 mg"
         return documento
 
     monkeypatch.setattr(generar, "leer_documento", con_otro_medicamento)
