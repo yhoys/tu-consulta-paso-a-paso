@@ -2,7 +2,7 @@
 
 "Tu consulta, paso a paso" es una demostración con datos inventados. Esta guía explica cómo preparar una consulta, revisarla, publicarla y guardar una copia.
 
-> **Aviso: los comandos de esta guía todavía no se han probado contra AWS.** Solo se ensayaron en el computador, con un servidor de prueba que imita las respuestas. Revise cada resultado antes de seguir.
+> **Aviso: los bloques de PowerShell de esta guía, tal como están escritos, no se han ejecutado contra AWS.** Se ensayaron en el computador, con un servidor de prueba que imita las respuestas. El 12-12-2026 sí se desplegó, se generó, se aprobó, se copió y se restauró en AWS, con comandos equivalentes desde Git Bash. Revise cada resultado antes de seguir.
 
 Hay tres consultas:
 
@@ -123,10 +123,16 @@ Si la consulta ya estaba publicada, guarde una copia antes (sección 4). Cuando 
 
 Use **PowerShell 7.4 o más nuevo** (el programa `pwsh`; solo se ensayó con la 7.7). No use "Windows PowerShell" 5.1: guarda los archivos en otro formato y la restauración falla. Para saber cuál tiene abierto, escriba `$PSVersionTable.PSVersion`.
 
+Primero ponga su perfil de la CLI de AWS (el nombre con el que inicia sesión). Cambie `<su-perfil>`; los demás comandos usan esta variable:
+
+```powershell
+$perfil = "<su-perfil>"
+```
+
 Cambie `<nombre-del-stack>` por el nombre real (el "stack" es el paquete de recursos del proyecto en AWS). Si no lo sabe, este comando lo busca:
 
 ```powershell
-aws cloudformation describe-stacks --query "Stacks[?contains(to_string(Description), 'Tu consulta')].StackName" --output text --profile admin-personal --region us-east-1
+aws cloudformation describe-stacks --query "Stacks[?contains(to_string(Description), 'Tu consulta')].StackName" --output text --profile $perfil --region us-east-1
 ```
 
 ```powershell
@@ -140,15 +146,15 @@ $env:AWS_CLI_OUTPUT_ENCODING = "UTF-8"
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
 
 $stack = "<nombre-del-stack>"
-$generar = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='FuncionGenerar'].OutputValue" --output text --profile admin-personal --region us-east-1
-$aprobar = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='FuncionAprobar'].OutputValue" --output text --profile admin-personal --region us-east-1
-$sitio = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='UrlSitio'].OutputValue" --output text --profile admin-personal --region us-east-1
+$generar = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='FuncionGenerar'].OutputValue" --output text --profile $perfil --region us-east-1
+$aprobar = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='FuncionAprobar'].OutputValue" --output text --profile $perfil --region us-east-1
+$sitio = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='UrlSitio'].OutputValue" --output text --profile $perfil --region us-east-1
 
 # Deben aparecer tres valores
 $generar; $aprobar; $sitio
 ```
 
-Si dice que la sesión venció: `aws login --profile admin-personal`.
+Si dice que la sesión venció: `aws login --profile $perfil`.
 
 ### Generar
 
@@ -167,7 +173,7 @@ $origen = "bedrock"
 # Borra la respuesta anterior, para no confundirla con la nueva
 Remove-Item "generada-$id.json" -ErrorAction SilentlyContinue
 
-aws lambda invoke --function-name $generar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://evento.json --profile admin-personal --region us-east-1 "generada-$id.json"
+aws lambda invoke --function-name $generar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://evento.json --profile $perfil --region us-east-1 "generada-$id.json"
 ```
 
 El archivo `evento.json` tiene la forma `{"id": "...", "origen": "..."}`.
@@ -210,7 +216,7 @@ $version = "<version-revisada>"
 
 Remove-Item "aprobada-$id.json" -ErrorAction SilentlyContinue
 
-aws lambda invoke --function-name $aprobar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://aprobar.json --profile admin-personal --region us-east-1 "aprobada-$id.json"
+aws lambda invoke --function-name $aprobar --cli-binary-format raw-in-base64-out --cli-read-timeout 90 --payload file://aprobar.json --profile $perfil --region us-east-1 "aprobada-$id.json"
 
 Get-Content "aprobada-$id.json" -Encoding utf8
 ```
@@ -233,7 +239,7 @@ Si abrió una ventana nueva, primero repita "Preparar la ventana" (sección 3).
 La "tabla" es el archivador donde se guardan las consultas. En el proyecto se llama `Tabla`, pero AWS le pone un nombre más largo.
 
 ```powershell
-$tabla = aws cloudformation describe-stack-resource --stack-name $stack --logical-resource-id Tabla --query StackResourceDetail.PhysicalResourceId --output text --profile admin-personal --region us-east-1
+$tabla = aws cloudformation describe-stack-resource --stack-name $stack --logical-resource-id Tabla --query StackResourceDetail.PhysicalResourceId --output text --profile $perfil --region us-east-1
 $tabla
 ```
 
@@ -245,7 +251,7 @@ New-Item -ItemType Directory -Force $copias | Out-Null
 
 foreach ($c in "presion-arterial", "diabetes-tipo-2", "infeccion-respiratoria") {
     [IO.File]::WriteAllText("$PWD\clave.json", "{`"id`":{`"S`":`"$c`"}}")
-    aws dynamodb get-item --table-name $tabla --key file://clave.json --consistent-read --query Item --output json --profile admin-personal --region us-east-1 > "$copias\$c.json"
+    aws dynamodb get-item --table-name $tabla --key file://clave.json --consistent-read --query Item --output json --profile $perfil --region us-east-1 > "$copias\$c.json"
 
     $copia = Get-Content "$copias\$c.json" -Raw -Encoding utf8 | ConvertFrom-Json
     "$c -> estado: $($copia.estado.S), versión: $($copia.version.S)"
@@ -280,7 +286,7 @@ $archivo = "$HOME\copias-consultas\<carpeta-de-la-copia>\$id.json"
 # Copia de lo que hay ahora, por si necesita volver atrás
 $antes = "$HOME\copias-consultas\antes-de-restaurar-$id-$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss').json"
 [IO.File]::WriteAllText("$PWD\clave.json", "{`"id`":{`"S`":`"$id`"}}")
-aws dynamodb get-item --table-name $tabla --key file://clave.json --consistent-read --query Item --output json --profile admin-personal --region us-east-1 > $antes
+aws dynamodb get-item --table-name $tabla --key file://clave.json --consistent-read --query Item --output json --profile $perfil --region us-east-1 > $antes
 
 $actual = Get-Content $antes -Raw -Encoding utf8 | ConvertFrom-Json
 $copia = Get-Content $archivo -Raw -Encoding utf8 | ConvertFrom-Json
@@ -296,7 +302,7 @@ $copia = Get-Content $archivo -Raw -Encoding utf8 | ConvertFrom-Json
 Si de verdad quiere cambiar lo de la tabla por lo de la copia:
 
 ```powershell
-aws dynamodb put-item --table-name $tabla --item "file://$archivo" --profile admin-personal --region us-east-1
+aws dynamodb put-item --table-name $tabla --item "file://$archivo" --profile $perfil --region us-east-1
 ```
 
 Si no aparece ningún error, espere 30 segundos, recargue la página y compruebe la consulta.
@@ -311,4 +317,4 @@ Esto se comprobó en el código:
 - `audios.py` solo sube archivos; el código no borra ninguno.
 - `template.yaml` no tiene reglas que borren audios por antigüedad.
 
-La copia **deja de servir** si alguien borra los audios a mano o si se elimina el stack y se crea otro.
+La copia **deja de servir** si alguien borra los audios a mano o si se elimina el stack y se crea otro: para eliminarlo hay que borrar antes los audios, y la copia no los incluye.
