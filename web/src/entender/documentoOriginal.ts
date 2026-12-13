@@ -14,6 +14,7 @@ interface Recurso {
   reasonCode?: { text: string }[]
   dosageInstruction?: { doseText: string; timingText: string; frequencyText: string }[]
   activity?: { detail: { kind: string; description: string } }[]
+  title?: string
   alarmas?: Alarma[]
   preguntas?: string[]
   start?: string
@@ -44,6 +45,7 @@ function organizar({ entry }: Bundle) {
       horario: m.dosageInstruction?.[0]?.timingText,
       frecuencia: m.dosageInstruction?.[0]?.frequencyText,
     })),
+    planes: planes.map((p) => p.title ?? ''),
     cuidados: actividades('cuidado'),
     examenes: actividades('examen'),
     alarmas: planes.flatMap((p) => p.alarmas ?? []).map((a) => `${a.titulo}: ${a.detalle}`),

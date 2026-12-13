@@ -52,7 +52,10 @@ const volver = computed(() => (posicion.value > 1 ? pantallaNumero(posicion.valu
     <EtiquetaProcedencia>Copiado de su documento</EtiquetaProcedencia>
     <TarjetaMedicamento :medicamento="medicamento" />
   </template>
-  <TarjetaLista v-for="lista in listasVisibles" :key="lista.titulo" v-bind="lista" />
+  <template v-for="lista in listasVisibles" :key="lista.titulo">
+    <EtiquetaProcedencia>Copiado de su documento</EtiquetaProcedencia>
+    <TarjetaLista v-bind="lista" />
+  </template>
   <ControlAudio :key="`audio-${posicion}`" :url="medicamento ? (consulta.audios.actuar[posicion - 1] ?? null) : null"
     :texto="textoLeido" />
   <RouterLink class="boton boton--secundario accion-principal" :to="`${base}/alarmas`">

@@ -10,17 +10,18 @@ import DocumentoOriginal from './DocumentoOriginal.vue'
 defineProps<{ id: string }>()
 
 const TITULO = 'Qué le encontraron'
-const PROCEDENCIA = {
-  bedrock: 'Explicado con IA y revisado por una persona',
-  manual: 'Escrito y revisado por una persona',
-}
+// Con un origen que no esté aquí no se afirma nada.
+const PROCEDENCIA = new Map([
+  ['bedrock', 'Explicado con IA y revisado por una persona'],
+  ['manual', 'Escrito y revisado por una persona'],
+])
 </script>
 
 <template>
   <VistaConsulta v-slot="{ consulta }" :id="id" :paso="2">
     <TituloPaso :texto="TITULO" />
     <ControlAudio :url="consulta.audios.entender" :texto="unirFrases([TITULO, ...consulta.explicacion])" />
-    <EtiquetaProcedencia>{{ PROCEDENCIA[consulta.origen] }}</EtiquetaProcedencia>
+    <EtiquetaProcedencia v-if="PROCEDENCIA.has(consulta.origen)">{{ PROCEDENCIA.get(consulta.origen) }}</EtiquetaProcedencia>
     <div class="rejilla">
       <div v-for="(frase, i) in consulta.explicacion" :key="i" class="tarjeta">
         <p class="frase">{{ frase }}</p>

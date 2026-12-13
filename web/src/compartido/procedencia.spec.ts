@@ -30,6 +30,27 @@ describe('Procedencia del texto', () => {
     expect(pantalla.text()).not.toContain(CON_IA)
   })
 
+  it('con un origen desconocido no afirma nada', async () => {
+    const pantalla = await abrir('entender', 'otro' as Consulta['origen'])
+
+    expect(pantalla.text()).not.toContain('revisado por una persona')
+    expect(parrafos(pantalla)).not.toContain('')
+  })
+
+  it.each([
+    { medicamento: 1, tarjetas: ['Metformina 850 mg'] },
+    { medicamento: 2, tarjetas: ['Empagliflozina 10 mg', 'Sus cuidados', 'Sus exámenes'] },
+  ])('en el medicamento $medicamento cada tarjeta copiada lleva su etiqueta encima', async ({ medicamento, tarjetas }) => {
+    simularApi(consultas.diabetes)
+    const { pantalla } = await montarEn(`/consulta/diabetes-tipo-2/actuar?m=${medicamento}`)
+
+    const etiquetadas = pantalla.findAll('main .tarjeta').map((tarjeta) => [
+      tarjeta.get('h2').text(),
+      tarjeta.element.previousElementSibling?.textContent,
+    ])
+    expect(etiquetadas).toEqual(tarjetas.map((titulo) => [titulo, COPIADO]))
+  })
+
   it.each(['actuar', 'alarmas'])('en %s avisa que está copiado del documento', async (paso) => {
     const pantalla = await abrir(paso)
 

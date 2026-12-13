@@ -30,6 +30,7 @@ const documento = computed(() => documentoOriginal(props.id))
             <div><dt>Frecuencia</dt><dd>{{ medicamento.frecuencia }}</dd></div>
           </dl>
         </div>
+        <SeccionDocumento titulo="Plan" :elementos="documento.planes" />
         <SeccionDocumento titulo="Cuidados" :elementos="documento.cuidados" />
         <SeccionDocumento titulo="Exámenes" :elementos="documento.examenes" />
         <SeccionDocumento titulo="Señales de alarma" :elementos="documento.alarmas" />
