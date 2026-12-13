@@ -65,28 +65,25 @@ Esto no garantiza que no haya errores: el documento original puede tenerlos, y q
 
 ## Arquitectura en AWS
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figuras/arquitectura-oscuro.svg">
-  <img src="docs/figuras/arquitectura-claro.svg" width="640" alt="Diagrama isométrico. Camino de quien visita: CloudFront (1) entrega la página desde S3 (2a) y los audios desde S3 (2b), y pasa las consultas por API Gateway (3) a la función Lambda consultar (4c), que lee DynamoDB (5). Camino privado del dueño: la función generar (4a) pide el texto a Bedrock (6) y el audio a Polly (7), guarda el audio en S3 (2b) y la consulta pendiente en DynamoDB; la función aprobar (4b) la aprueba. Aparte están CloudWatch (8), SNS (9) y Budgets (10).">
-</picture>
+<img src="docs/figuras/arquitectura.svg" width="830" alt="Diagrama de arquitectura en dos partes. 1, preparar la consulta (una sola vez): la función Lambda generar lee un documento, que es un resumen de ejemplo, copia los medicamentos y las alarmas, y llama en este orden a Amazon Bedrock (paso 1, explica solo el diagnóstico y las observaciones), Amazon Polly (paso 2, graba los audios), Amazon S3 (paso 3, guarda los audios) y DynamoDB (paso 4, la consulta queda pendiente). Después una persona lee, escucha y aprueba (paso 5) con la función Lambda aprobar, que marca la consulta como aprobada en DynamoDB (paso 6). 2, cuando el paciente la abre: el paciente entra por CloudFront, que entrega la página desde un almacén de Amazon S3 y los audios desde el almacén de audios, y pasa el pedido de la consulta a API Gateway, que llama a la función Lambda consultar; esta lee DynamoDB y entrega solo lo aprobado. Aparte: CloudWatch vigila los errores y avisa por correo con Amazon SNS, y AWS Budgets vigila el gasto.">
 
-Línea continua: lo que pasa cuando alguien visita la página (y los avisos de error). Línea punteada: lo que hace el dueño para preparar y aprobar una consulta. Bedrock y Polly no se llaman con cada visita.
+La parte 1 la hace el dueño de la demostración antes de publicar. La parte 2 es lo que pasa cuando alguien visita la página: ahí no se llama a Bedrock ni a Polly.
 
-| N.º | Servicio | Para qué se usa |
-|---|---|---|
-| 1 | Amazon CloudFront | Dirección pública con HTTPS para la página, los audios y la consulta |
-| 2a | Amazon S3 | Almacén privado de la página |
-| 2b | Amazon S3 | Almacén privado de los audios |
-| 3 | Amazon API Gateway | Recibe el pedido de una consulta y limita la frecuencia |
-| 4a | AWS Lambda: generar | Privada. Prepara la explicación y los audios, y los deja pendientes |
-| 4b | AWS Lambda: aprobar | Privada. Publica la versión que se revisó |
-| 4c | AWS Lambda: consultar | Pública. Entrega solo consultas aprobadas |
-| 5 | Amazon DynamoDB | Guarda cada consulta, su versión y si está pendiente o aprobada |
-| 6 | Amazon Bedrock | Redacta la explicación en lenguaje sencillo (por defecto, Amazon Nova Lite) |
-| 7 | Amazon Polly | Crea los audios en español |
-| 8 | Amazon CloudWatch | Registros durante 7 días y alarmas de errores |
-| 9 | Amazon SNS | Envía las alarmas por correo |
-| 10 | AWS Budgets | Avisa sobre el gasto del mes |
+| Servicio | Para qué se usa |
+|---|---|
+| Amazon CloudFront | Dirección pública con HTTPS para la página, los audios y la consulta |
+| Amazon S3 (página) | Almacén privado de la página |
+| Amazon S3 (audios) | Almacén privado de los audios |
+| Amazon API Gateway | Recibe el pedido de una consulta y limita la frecuencia |
+| AWS Lambda: generar | Privada. Prepara la explicación y los audios, y los deja pendientes |
+| AWS Lambda: aprobar | Privada. Publica la versión que se revisó |
+| AWS Lambda: consultar | Pública. Entrega solo consultas aprobadas |
+| Amazon DynamoDB | Guarda cada consulta, su versión y si está pendiente o aprobada |
+| Amazon Bedrock | Redacta la explicación en lenguaje sencillo (por defecto, Amazon Nova Lite) |
+| Amazon Polly | Crea los audios en español |
+| Amazon CloudWatch | Registros durante 7 días y alarmas de errores |
+| Amazon SNS | Envía las alarmas por correo |
+| AWS Budgets | Avisa sobre el gasto del mes |
 
 Todo se describe en [`template.yaml`](template.yaml) con AWS SAM. La página está hecha con Vue 3 y las funciones con Python.
 
