@@ -3,7 +3,7 @@ import ControlAudio from '../compartido/audio/ControlAudio.vue'
 import { unirFrases } from '../compartido/audio/unirFrases'
 import AvancePasos from '../compartido/AvancePasos.vue'
 import IconoSvg from '../compartido/IconoSvg.vue'
-import type { Consulta } from '../compartido/tipos'
+import type { Alarma, Consulta } from '../compartido/tipos'
 import TituloPaso from '../compartido/TituloPaso.vue'
 import VistaConsulta from '../compartido/VistaConsulta.vue'
 import AvisoAlarma from './AvisoAlarma.vue'
@@ -13,8 +13,21 @@ defineProps<{ id: string }>()
 const TITULO = 'Cuándo pedir ayuda ya'
 const INDICACION = 'Si le pasa cualquiera de estas cosas, llame al 123.'
 
-const textoLeido = (consulta: Consulta) =>
-  unirFrases([TITULO, INDICACION, ...consulta.alarmas.flatMap((a) => [a.titulo, a.detalle])])
+// Lo leído en voz alta es igual al guion del audio grabado (backend/src/audios.py).
+const INDICACION_LEIDA = 'Llame al uno, dos, tres si le pasa cualquiera de estas cosas.'
+const ORDINALES = ['Primera', 'Segunda', 'Tercera', 'Cuarta', 'Quinta', 'Sexta', 'Séptima', 'Octava', 'Novena', 'Décima']
+
+const enFrase = (texto: string) => {
+  const limpio = texto.replace(/[ .]+$/, '')
+  return limpio.charAt(0).toLowerCase() + limpio.slice(1)
+}
+
+const senal = ({ titulo, detalle }: Alarma, i: number) => {
+  const anuncio = i < ORDINALES.length ? `${ORDINALES[i]} señal` : `Señal ${i + 1}`
+  return `${anuncio}: ${enFrase(titulo)}, ${enFrase(detalle)}.`
+}
+
+const textoLeido = (consulta: Consulta) => unirFrases([TITULO, INDICACION_LEIDA, ...consulta.alarmas.map(senal)])
 </script>
 
 <template>

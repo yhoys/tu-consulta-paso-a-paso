@@ -45,7 +45,7 @@ El documento está escrito en formato técnico, así que no se ve igual que la c
 | `c/6h` | cada 6 horas |
 | `c/8h` | cada 8 horas |
 | `c/12h` | cada 12 horas |
-| `VO` | por la boca |
+| `VO` | por vía oral |
 | `HTA` | presión alta |
 | `DM2` | diabetes tipo 2 |
 | `IRA` | infección respiratoria |
@@ -103,7 +103,7 @@ Si una casilla no se puede marcar, **no apruebe**.
 Los audios agregan algunas frases fijas, y eso es normal:
 
 - Los de medicamentos (`actuar-1`, `actuar-2`...) dicen "Cuánto", "A qué hora" y "Cada cuánto". El último también lee los cuidados y exámenes, anunciados con "Sus cuidados" y "Sus exámenes".
-- El de alarmas empieza con "Si le pasa cualquiera de estas cosas, llame al 123".
+- El de alarmas empieza con "Llame al uno, dos, tres si le pasa cualquiera de estas cosas" y anuncia cada una: "Primera señal", "Segunda señal"... El número se escribe en palabras para que no se lea "ciento veintitrés"; en pantalla sigue "123".
 - El de recordar lee la cita, anunciada con "Próxima cita", y luego "Preguntas para el médico".
 
 Si falta un audio, la página usa la voz del navegador sin avisar. Por eso se revisa en los archivos y no solo escuchando la página.

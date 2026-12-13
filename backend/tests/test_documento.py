@@ -7,7 +7,7 @@ IDS = ["presion-arterial", "diabetes-tipo-2", "infeccion-respiratoria"]
 
 
 def test_expandir():
-    assert expandir("1 tab c/8h VO") == "1 tableta cada 8 horas por la boca"
+    assert expandir("1 tab c/8h VO") == "1 tableta cada 8 horas por vía oral"
     assert expandir("HTA") == "presión alta"
     assert expandir("Tablero") == "Tablero"
 
@@ -61,7 +61,7 @@ def test_presion_usa_los_textos_del_diseno(cargar):
 def test_abreviaturas_en_medicamentos(cargar):
     metformina = leer_documento(cargar("diabetes-tipo-2"))["medicamentos"][0]
     assert metformina["cuanto"] == "1 tableta"
-    assert metformina["frecuencia"] == "Cada 12 horas por la boca, con comida"
+    assert metformina["frecuencia"] == "Cada 12 horas por vía oral, con comida"
 
 
 @pytest.mark.parametrize("id_consulta", IDS)

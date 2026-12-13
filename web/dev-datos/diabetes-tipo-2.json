@@ -11,14 +11,14 @@
       "paraQue": "Ayuda a bajar el azúcar en la sangre.",
       "cuanto": "1 tableta",
       "hora": "Con el desayuno y con la comida de la noche",
-      "frecuencia": "Cada 12 horas por la boca, con comida"
+      "frecuencia": "Cada 12 horas por vía oral, con comida"
     },
     {
       "nombre": "Empagliflozina 10 mg",
       "paraQue": "Ayuda a sacar azúcar por la orina.",
       "cuanto": "1 tableta",
       "hora": "En la mañana",
-      "frecuencia": "Todos los días por la boca"
+      "frecuencia": "Todos los días por vía oral"
     }
   ],
   "cuidados": [

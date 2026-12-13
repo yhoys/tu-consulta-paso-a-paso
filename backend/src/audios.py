@@ -9,10 +9,30 @@ from voz import sintetizar
 
 logger = logging.getLogger(__name__)
 
+_ORDINALES = (
+    "Primera", "Segunda", "Tercera", "Cuarta", "Quinta",
+    "Sexta", "Séptima", "Octava", "Novena", "Décima",
+)  # fmt: skip
+
 
 def _unir(partes: list[str]) -> str:
     """Une textos dejando una pausa (punto) entre ellos."""
     return " ".join(p if p.endswith((".", "?", "!")) else f"{p}." for p in partes)
+
+
+def _minuscula_inicial(texto: str) -> str:
+    return texto[:1].lower() + texto[1:]
+
+
+def _senal(numero: int, alarma: dict[str, str]) -> str:
+    """Una señal de alarma en una sola frase, anunciada por su orden."""
+    anuncio = (
+        f"{_ORDINALES[numero - 1]} señal" if numero <= len(_ORDINALES) else f"Señal {numero}"
+    )
+    titulo, detalle = (
+        _minuscula_inicial(alarma[clave].rstrip(" .")) for clave in ("titulo", "detalle")
+    )
+    return f"{anuncio}: {titulo}, {detalle}."
 
 
 def guiones(consulta: dict[str, Any]) -> dict[str, str]:
@@ -41,12 +61,15 @@ def guiones(consulta: dict[str, Any]) -> dict[str, str]:
     recordar = (
         ["Próxima cita", f"{cita['fecha']}, {cita['hora']}", cita["motivo"]] if cita else []
     )
-    alarmas = [parte for a in consulta["alarmas"] for parte in (a["titulo"], a["detalle"])]
+    senales = [_senal(numero, a) for numero, a in enumerate(consulta["alarmas"], start=1)]
 
     return {
         "entender": _unir(consulta["explicacion"]),
         **{f"actuar-{numero}": texto for numero, texto in enumerate(actuar, start=1)},
-        "alarmas": _unir(["Si le pasa cualquiera de estas cosas, llame al 123", *alarmas]),
+        # El número va en palabras porque Polly lee "123" como "ciento veintitrés".
+        "alarmas": _unir(
+            ["Llame al uno, dos, tres si le pasa cualquiera de estas cosas", *senales]
+        ),
         "recordar": _unir([*recordar, "Preguntas para el médico", *consulta["preguntas"]]),
     }
 
