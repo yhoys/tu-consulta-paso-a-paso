@@ -7,7 +7,7 @@ _TABLA: dict[str, str] = {
     "c/6h": "cada 6 horas",
     "c/8h": "cada 8 horas",
     "c/12h": "cada 12 horas",
-    "VO": "por la boca",
+    "VO": "por vía oral",
     "HTA": "presión alta",
     "DM2": "diabetes tipo 2",
     "IRA": "infección respiratoria",

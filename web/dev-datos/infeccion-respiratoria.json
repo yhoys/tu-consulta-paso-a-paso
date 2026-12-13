@@ -11,14 +11,14 @@
       "paraQue": "Combate la infección.",
       "cuanto": "1 cápsula",
       "hora": "6:00 de la mañana, 2:00 de la tarde y 10:00 de la noche",
-      "frecuencia": "Cada 8 horas por la boca por 7 días"
+      "frecuencia": "Cada 8 horas por vía oral por 7 días"
     },
     {
       "nombre": "Acetaminofén 500 mg",
       "paraQue": "Baja la fiebre.",
       "cuanto": "1 tableta",
       "hora": "Solo si tiene fiebre",
-      "frecuencia": "Cada 6 horas por la boca, máximo 3 días"
+      "frecuencia": "Cada 6 horas por vía oral, máximo 3 días"
     }
   ],
   "cuidados": [

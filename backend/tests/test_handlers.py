@@ -213,7 +213,13 @@ def test_los_audios_leen_lo_copiado_del_documento(nube):
     assert "Hoy marcó 150/95." in entender
     for texto in ["Losartán 50 mg", "1 tableta", "8:00 de la mañana", "Comer con menos sal."]:
         assert texto in actuar
-    assert "123" in alarmas and "Dolor en el pecho" in alarmas
+    assert alarmas == (
+        "Llame al uno, dos, tres si le pasa cualquiera de estas cosas. "
+        "Primera señal: dolor en el pecho, presión o ardor que no se quita. "
+        "Segunda señal: le cuesta respirar, aun estando en reposo. "
+        "Tercera señal: dolor de cabeza muy fuerte, que empieza de repente. "
+        "Cuarta señal: no puede hablar o mover un lado, de la cara, el brazo o la pierna."
+    )
     assert "12 de enero de 2027" in recordar and "¿Qué hago si olvido una dosis?" in recordar
 
 
