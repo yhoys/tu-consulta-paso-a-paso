@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import ControlAudio from '../compartido/audio/ControlAudio.vue'
 import { unirFrases } from '../compartido/audio/unirFrases'
 import AvancePasos from '../compartido/AvancePasos.vue'
+import EtiquetaProcedencia from '../compartido/EtiquetaProcedencia.vue'
 import IconoSvg from '../compartido/IconoSvg.vue'
 import TarjetaLista from '../compartido/TarjetaLista.vue'
 import type { Consulta } from '../compartido/tipos'
@@ -48,6 +49,7 @@ const volver = computed(() => (posicion.value > 1 ? pantallaNumero(posicion.valu
   <TituloPaso :key="`titulo-${posicion}`" texto="Qué debe hacer" />
   <template v-if="medicamento">
     <p><strong>Medicamento {{ posicion }} de {{ consulta.medicamentos.length }}</strong></p>
+    <EtiquetaProcedencia>Copiado de su documento</EtiquetaProcedencia>
     <TarjetaMedicamento :medicamento="medicamento" />
   </template>
   <TarjetaLista v-for="lista in listasVisibles" :key="lista.titulo" v-bind="lista" />

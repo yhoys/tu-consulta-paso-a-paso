@@ -2,6 +2,7 @@
 import ControlAudio from '../compartido/audio/ControlAudio.vue'
 import { unirFrases } from '../compartido/audio/unirFrases'
 import AvancePasos from '../compartido/AvancePasos.vue'
+import EtiquetaProcedencia from '../compartido/EtiquetaProcedencia.vue'
 import IconoSvg from '../compartido/IconoSvg.vue'
 import type { Alarma, Consulta } from '../compartido/tipos'
 import TituloPaso from '../compartido/TituloPaso.vue'
@@ -38,6 +39,7 @@ const textoLeido = (consulta: Consulta) => unirFrases([TITULO, INDICACION_LEIDA,
       <IconoSvg nombre="telefono" />
       <span>Llamar al 123</span>
     </a>
+    <EtiquetaProcedencia>Copiado de su documento</EtiquetaProcedencia>
     <div class="rejilla rejilla--2">
       <AvisoAlarma v-for="(alarma, i) in consulta.alarmas" :key="i" :alarma="alarma" />
     </div>
