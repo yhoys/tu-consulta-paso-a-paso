@@ -211,8 +211,27 @@ def test_distribucion(plantilla):
     for nombre in ("sitio", "audios"):
         assert "OriginAccessControlId" in origenes[nombre]
     assert origenes["api"]["CustomOriginConfig"]["OriginProtocolPolicy"] == "https-only"
-    # No se cachea la API: una aprobación nueva se ve enseguida.
-    assert rutas["/api/*"]["CachePolicyId"] == "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+    # CloudFront guarda la API unos segundos para no gastar el límite de frecuencia.
+    assert rutas["/api/*"]["CachePolicyId"] == {"Ref": "CacheApi"}
+    assert rutas["/api/*"]["Compress"] is True
+    assert rutas["/api/*"]["OriginRequestPolicyId"] == "b689b0a8-53d0-40ab-baf2-68738e2966ac"
+    assert rutas["/api/*"]["ResponseHeadersPolicyId"] == "67f7725c-6f97-4210-82d7-5512b31e9d03"
+
+
+def test_cache_corta_para_la_api(plantilla):
+    (politica,) = de_tipo(plantilla, "AWS::CloudFront::CachePolicy").values()
+    p = politica["Properties"]["CachePolicyConfig"]
+    # Mínimo 0: se respeta el no-store del origen. Por defecto 0: sin cabecera no se guarda.
+    assert (p["MinTTL"], p["DefaultTTL"], p["MaxTTL"]) == (0, 0, 30)
+    assert p["ParametersInCacheKeyAndForwardedToOrigin"] == {
+        "HeadersConfig": {"HeaderBehavior": "none"},
+        "CookiesConfig": {"CookieBehavior": "none"},
+        "QueryStringsConfig": {"QueryStringBehavior": "none"},
+        "EnableAcceptEncodingGzip": True,
+        "EnableAcceptEncodingBrotli": True,
+    }
+    # Los nombres de política son únicos en toda la cuenta.
+    assert "${AWS::StackName}" in p["Name"]["Sub"]
 
 
 # Operación y costo

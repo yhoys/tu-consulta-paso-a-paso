@@ -208,6 +208,27 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
+  # Cache corta: muchas visitas a la misma consulta no gastan el limite de la API.
+  # Manda la cabecera del origen; sin ella no se guarda. En los errores: un 404
+  # con no-store no se guarda, pero un 5xx CloudFront lo retiene 10 segundos.
+  CacheApi:
+    Type: AWS::CloudFront::CachePolicy
+    Properties:
+      CachePolicyConfig:
+        Name: !Sub "${AWS::StackName}-${AWS::Region}-api"
+        MinTTL: 0
+        DefaultTTL: 0
+        MaxTTL: 30
+        ParametersInCacheKeyAndForwardedToOrigin:
+          HeadersConfig:
+            HeaderBehavior: none
+          CookiesConfig:
+            CookieBehavior: none
+          QueryStringsConfig:
+            QueryStringBehavior: none
+          EnableAcceptEncodingGzip: true
+          EnableAcceptEncodingBrotli: true
+
   Distribucion:
     Type: AWS::CloudFront::Distribution
     Properties:
@@ -250,8 +271,8 @@ Resources:
             TargetOriginId: api
             ViewerProtocolPolicy: https-only
             Compress: true
-            # CachingDisabled y AllViewerExceptHostHeader (API Gateway rechaza otro Host)
-            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            # Cache propia y AllViewerExceptHostHeader (API Gateway rechaza otro Host)
+            CachePolicyId: !Ref CacheApi
             OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
             ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
 

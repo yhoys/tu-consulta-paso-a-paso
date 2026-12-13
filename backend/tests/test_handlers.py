@@ -145,13 +145,18 @@ def test_los_tres_cumplen_el_contrato(id_consulta):
     assert len(cuerpo["audios"]["actuar"]) == len(cuerpo["medicamentos"])
 
 
-def test_cabeceras():
+def test_cabeceras(nube):
     publicar()
     ok = consultar.handler(evento(ID), None)["headers"]
     assert ok["content-type"] == "application/json; charset=utf-8"
-    assert ok["cache-control"] == "public, max-age=60"
+    # CloudFront guarda 30 s; el navegador siempre vuelve a preguntar.
+    assert ok["cache-control"] == "public, max-age=0, s-maxage=30"
     no = consultar.handler(evento("otro"), None)["headers"]
     assert no["cache-control"] == "no-store"
+    nube.tabla.falla = True
+    fallo = consultar.handler(evento(ID), None)
+    assert fallo["statusCode"] == 500
+    assert fallo["headers"]["cache-control"] == "no-store"
 
 
 def test_generar_devuelve_version_y_consulta(nube):
@@ -292,24 +297,30 @@ def test_peticiones_validas_para_dynamodb():
         aws_secret_access_key="prueba",
     ).Table("tabla-de-prueba")
     repositorio = Repositorio(tabla)
+
+    def aprobacion(version: str) -> dict[str, Any]:
+        return {
+            "TableName": "tabla-de-prueba",
+            "Key": {"id": ID},
+            "UpdateExpression": "SET #estado = :estado",
+            "ConditionExpression": "#version = :version",
+            "ExpressionAttributeNames": {"#estado": "estado", "#version": "version"},
+            "ExpressionAttributeValues": {":estado": "aprobado", ":version": version},
+        }
+
     with Stubber(tabla.meta.client) as simulado:
         simulado.add_response("put_item", {})
         simulado.add_response("get_item", {})
-        # La respuesta exitosa exige la condición: sin ella se publicaría una versión no leída.
-        simulado.add_response(
-            "update_item",
-            {},
-            {
-                "TableName": "tabla-de-prueba",
-                "Key": {"id": ID},
-                "UpdateExpression": "SET #estado = :estado",
-                "ConditionExpression": "#version = :version",
-                "ExpressionAttributeNames": {"#estado": "estado", "#version": "version"},
-                "ExpressionAttributeValues": {":estado": "aprobado", ":version": "v1"},
-            },
+        # Cada aprobación exige la condición: sin ella se publicaría una versión no leída.
+        simulado.add_response("update_item", {}, aprobacion("v1"))
+        simulado.add_client_error(
+            "update_item", "ConditionalCheckFailedException", expected_params=aprobacion("v2")
         )
-        simulado.add_client_error("update_item", "ConditionalCheckFailedException")
-        simulado.add_client_error("update_item", "ProvisionedThroughputExceededException")
+        simulado.add_client_error(
+            "update_item",
+            "ProvisionedThroughputExceededException",
+            expected_params=aprobacion("v1"),
+        )
         repositorio.guardar_pendiente(ID, "v1", {"paciente": {"edad": 68}})
         assert repositorio.obtener(ID) is None
         repositorio.aprobar(ID, "v1")
