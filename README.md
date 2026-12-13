@@ -105,7 +105,8 @@ Todo se describe en [`template.yaml`](template.yaml) con AWS SAM. La página est
 ## Seguridad
 
 - No pide datos a quien visita: solo se escoge uno de tres ejemplos.
-- Lo único público es leer una consulta aprobada. Generar y aprobar no tienen dirección en internet.
+- La API solo entrega consultas aprobadas. Generar y aprobar no tienen dirección en internet.
+- Los audios se entregan a quien tenga su dirección exacta, incluidos los de versiones pendientes o anteriores. Esa dirección lleva un código largo y los archivos no se pueden listar.
 - Los dos almacenes de S3 están cerrados al público y cifrados; solo CloudFront los lee.
 - Cada función tiene solo los permisos que usa.
 - La API tiene un límite de frecuencia (10 pedidos por segundo, con picos de 20). Es un límite total, no por persona.
