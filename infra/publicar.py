@@ -20,6 +20,32 @@ Ejecutor = Callable[[list[str]], int]
 DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 INMUTABLE = "public,max-age=31536000,immutable"
 SIN_CACHE = "no-cache"
+# Explícitos: si no, la CLI adivina con el registro de Windows
+TIPOS = {
+    ".avif": "image/avif",
+    ".css": "text/css",
+    ".gif": "image/gif",
+    ".html": "text/html; charset=utf-8",
+    ".ico": "image/x-icon",
+    ".jpeg": "image/jpeg",
+    ".jpg": "image/jpeg",
+    ".js": "text/javascript",
+    ".json": "application/json",
+    ".map": "application/json",
+    ".mjs": "text/javascript",
+    ".mp3": "audio/mpeg",
+    ".otf": "font/otf",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".ttf": "font/ttf",
+    ".txt": "text/plain; charset=utf-8",
+    ".wasm": "application/wasm",
+    ".webmanifest": "application/manifest+json",
+    ".webp": "image/webp",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+}
+REFERENCIA_ASSET = r"""(?:src|href)\s*=\s*["']/assets/([^"'?#]+)"""
 FORMATOS = {
     "bucket": r"(?!.*\.\.)[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]",
     "distribucion": r"E[A-Z0-9]{9,20}",
@@ -55,14 +81,44 @@ def _validar(args: argparse.Namespace) -> None:
         valor = getattr(args, nombre)
         if not re.fullmatch(patron, valor):
             raise ErrorPublicacion(f"Valor no válido para {nombre}: {valor!r}")
-    if not (args.dist / "index.html").is_file():
-        raise ErrorPublicacion(f"No existe {args.dist / 'index.html'}. Construye la web.")
-    if not (args.dist / "assets").is_dir():
-        raise ErrorPublicacion(f"No existe la carpeta {args.dist / 'assets'}.")
+    _validar_build(args.dist)
+
+
+def _validar_build(dist: Path) -> None:
+    """Exige que existan index.html y todos los assets que referencia."""
+    index = dist / "index.html"
+    if not index.is_file():
+        raise ErrorPublicacion(f"No existe {index}. Construye la web.")
+    html = index.read_text(encoding="utf-8", errors="replace")
+    referencias = re.findall(REFERENCIA_ASSET, html)
+    if not referencias:
+        raise ErrorPublicacion(f"{index} no referencia ningún archivo de /assets/.")
+    faltan = [r for r in referencias if not (dist / "assets" / r).is_file()]
+    if faltan:
+        nombres = ", ".join(faltan)
+        raise ErrorPublicacion(f"Faltan en assets: {nombres}. Construye la web.")
 
 
 def _copiar(origen: Path, destino: str, cache: str, *extra: str) -> list[str]:
-    return ["s3", "cp", str(origen), destino, "--cache-control", cache, *extra]
+    tipo = TIPOS.get(origen.suffix.lower())
+    con_tipo = ["--content-type", tipo] if tipo else []
+    base = ["s3", "cp", str(origen), destino, "--cache-control", cache]
+    return [*base, *con_tipo, *extra]
+
+
+def _copiar_assets(assets: Path, destino: str) -> list[list[str]]:
+    """Una pasada por extensión conocida y una última para todo lo demás."""
+    presentes = {a.suffix.lower() for a in assets.rglob("*") if a.is_file()}
+    conocidas = sorted(presentes & TIPOS.keys())
+    # cp y no sync: sync omite lo que no cambió y lo dejaría sin cabeceras
+    base = ["s3", "cp", str(assets), destino, "--recursive"]
+    base += ["--cache-control", INMUTABLE]
+    pasadas = [
+        [*base, "--exclude", "*", "--include", f"*{ext}", "--content-type", TIPOS[ext]]
+        for ext in conocidas
+    ]
+    resto = [arg for ext in conocidas for arg in ("--exclude", f"*{ext}")]
+    return [*pasadas, [*base, *resto]]
 
 
 def _comandos(args: argparse.Namespace) -> list[list[str]]:
@@ -77,8 +133,7 @@ def _comandos(args: argparse.Namespace) -> list[list[str]]:
         if archivo.is_file() and archivo != index and assets not in archivo.parents
     )
     return [
-        # cp y no sync: sync omite lo que no cambió y lo dejaría sin cabecera
-        _copiar(assets, f"{sitio}/assets", INMUTABLE, "--recursive"),
+        *_copiar_assets(assets, f"{sitio}/assets"),
         *(
             _copiar(a, f"{sitio}/{a.relative_to(dist).as_posix()}", SIN_CACHE)
             for a in [*resto, index]
@@ -100,10 +155,19 @@ def publicar(args: argparse.Namespace, ejecutar: Ejecutor) -> None:
     _validar(args)
     comunes = ["--profile", args.perfil, "--region", args.region, "--no-cli-pager"]
     for comando in _comandos(args):
-        codigo = ejecutar([*comando, *comunes])
+        try:
+            codigo = ejecutar([*comando, *comunes])
+        except OSError as error:
+            raise _fallo(comando, f"No se pudo ejecutar la CLI ({error})") from error
         if codigo != 0:
-            detalle = " ".join(comando)
-            raise ErrorPublicacion(f"Falló (código {codigo}): aws {detalle}")
+            raise _fallo(comando, f"Falló con código {codigo}")
+
+
+def _fallo(comando: list[str], motivo: str) -> ErrorPublicacion:
+    mensaje = f"{motivo}: aws {' '.join(comando)}\n"
+    if comando[0] == "cloudfront":
+        mensaje += "index.html ya quedó publicado; solo faltó invalidar. "
+    return ErrorPublicacion(mensaje + "Puedes volver a ejecutar el script.")
 
 
 def main(argv: list[str] | None = None, ejecutar: Ejecutor = ejecutar_aws) -> int:
