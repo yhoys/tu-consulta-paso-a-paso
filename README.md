@@ -28,10 +28,12 @@ Pensamos en:
 | 3. Actuar | Un medicamento por pantalla, cuidados, exámenes y señales de alarma | Avanza a su ritmo |
 | 4. Recordar | Próxima cita y preguntas para el médico | Imprime su hoja |
 
-En el paso **Entender** hay además:
+En el paso **Entender** hay además un desplegable **"Ver el documento original"**, para comparar.
 
-- Un desplegable **"Ver el documento original"**, para comparar.
-- Etiquetas que dicen de dónde sale cada texto: **"Explicado con IA y revisado por una persona"** o **"Copiado de su documento"**.
+Unas etiquetas dicen de dónde sale cada texto:
+
+- En **Entender**: **"Explicado con IA y revisado por una persona"**, o **"Escrito y revisado por una persona"** si el texto se escribió a mano.
+- En **Actuar** (medicamentos, cuidados y exámenes) y en las señales de alarma: **"Copiado de su documento"**.
 
 El audio nunca empieza solo: la persona decide cuándo escuchar, pausar o repetir.
 
@@ -47,8 +49,8 @@ El audio nunca empieza solo: la persona decide cuándo escuchar, pausar o repeti
 | Decidir qué se publica | **Una persona** |
 
 - A Bedrock solo se le envían el **nombre del diagnóstico y las observaciones**. No se le envían el nombre del paciente, la edad ni los medicamentos.
-- Un filtro automático rechaza respuestas con consejos, menciones de medicamentos o dosis, o cifras que no están en el documento.
-- **Ese filtro no sabe si una frase es verdadera.** En una prueba aceptó frases que decían lo contrario del documento, como "Su presión está baja" en un caso de presión alta. Por eso una persona lee y escucha todo antes de aprobarlo.
+- Un filtro automático busca palabras y terminaciones de una lista fija para rechazar consejos, medicamentos, dosis y cifras ajenas; se le pueden escapar casos.
+- **Ese filtro tampoco sabe si una frase es verdadera.** En una prueba aceptó frases que decían lo contrario del documento, como "Su presión está baja" en un caso de presión alta. Por eso una persona lee y escucha todo antes de aprobarlo.
 - La página pública solo muestra lo aprobado, y solo la versión exacta que se revisó.
 
 ## ¿Por qué no usar un lector de pantalla o pegar el documento en un chat?
@@ -65,7 +67,7 @@ Esto no garantiza que no haya errores: el documento original puede tenerlos, y q
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figuras/arquitectura-oscuro.svg">
-  <img src="docs/figuras/arquitectura-claro.svg" width="640" alt="Diagrama isométrico. Camino de quien visita: CloudFront (1) entrega la página y los audios desde S3 (2) y pasa las consultas por API Gateway (3) a una función Lambda (4) que lee DynamoDB (5). Camino privado del dueño: otra función Lambda (4) pide el texto a Bedrock (6) y el audio a Polly (7), guarda el audio en S3 y la consulta pendiente en DynamoDB; una tercera función la aprueba. Aparte están CloudWatch (8), SNS (9) y Budgets (10).">
+  <img src="docs/figuras/arquitectura-claro.svg" width="640" alt="Diagrama isométrico. Camino de quien visita: CloudFront (1) entrega la página desde S3 (2a) y los audios desde S3 (2b), y pasa las consultas por API Gateway (3) a la función Lambda consultar (4c), que lee DynamoDB (5). Camino privado del dueño: la función generar (4a) pide el texto a Bedrock (6) y el audio a Polly (7), guarda el audio en S3 (2b) y la consulta pendiente en DynamoDB; la función aprobar (4b) la aprueba. Aparte están CloudWatch (8), SNS (9) y Budgets (10).">
 </picture>
 
 Línea continua: lo que pasa cuando alguien visita la página (y los avisos de error). Línea punteada: lo que hace el dueño para preparar y aprobar una consulta. Bedrock y Polly no se llaman con cada visita.
@@ -73,9 +75,12 @@ Línea continua: lo que pasa cuando alguien visita la página (y los avisos de e
 | N.º | Servicio | Para qué se usa |
 |---|---|---|
 | 1 | Amazon CloudFront | Dirección pública con HTTPS para la página, los audios y la consulta |
-| 2 | Amazon S3 | Dos almacenes privados: uno para la página y otro para los audios |
+| 2a | Amazon S3 | Almacén privado de la página |
+| 2b | Amazon S3 | Almacén privado de los audios |
 | 3 | Amazon API Gateway | Recibe el pedido de una consulta y limita la frecuencia |
-| 4 | AWS Lambda | Tres funciones: generar, aprobar (privadas) y consultar (pública) |
+| 4a | AWS Lambda: generar | Privada. Prepara la explicación y los audios, y los deja pendientes |
+| 4b | AWS Lambda: aprobar | Privada. Publica la versión que se revisó |
+| 4c | AWS Lambda: consultar | Pública. Entrega solo consultas aprobadas |
 | 5 | Amazon DynamoDB | Guarda cada consulta, su versión y si está pendiente o aprobada |
 | 6 | Amazon Bedrock | Redacta la explicación en lenguaje sencillo (por defecto, Amazon Nova Lite) |
 | 7 | Amazon Polly | Crea los audios en español |
@@ -120,7 +125,7 @@ Todo se describe en [`template.yaml`](template.yaml) con AWS SAM. La página est
 
 ## Probar en su computador
 
-No necesita cuenta de AWS. Necesita Node.js (probado con la versión 22).
+No necesita cuenta de AWS. Necesita Node.js 22.12 o más nuevo.
 
 ```bash
 cd web
@@ -132,9 +137,9 @@ Abra la dirección que aparece en la pantalla. En este modo se usan datos de eje
 
 ## Desplegar en su cuenta de AWS
 
-> Revise el resultado de cada comando antes de seguir. La [guía de revisión](docs/revision-y-publicacion.md) advierte que sus comandos solo se ensayaron en el computador, no contra AWS.
+> El 12-12-2026 el proyecto se desplegó, y sus consultas se generaron, aprobaron, copiaron y restauraron, con comandos equivalentes desde Git Bash. Los bloques de PowerShell de la [guía de revisión](docs/revision-y-publicacion.md), tal como están escritos, no se han ejecutado contra AWS. Los pasos de borrado no se incluyeron en esa prueba. Revise el resultado de cada comando antes de seguir.
 
-Necesita AWS CLI, AWS SAM CLI, Python 3.14, Node.js y acceso al modelo en Amazon Bedrock en una región de Estados Unidos (los ejemplos usan `us-east-1`).
+Necesita AWS CLI, AWS SAM CLI, Python 3.14, Node.js 22.12 o más nuevo, PowerShell 7.4 o más nuevo (para la guía de revisión) y acceso al modelo en Amazon Bedrock en una región de Estados Unidos (los ejemplos usan `us-east-1`).
 
 Cambie lo que está entre `< >`.
 
@@ -166,7 +171,7 @@ Recién desplegada, la página no muestra ninguna consulta. Siga la [guía de re
 
 **Borrar todo**
 
-Borra la página, los audios y las consultas, sin vuelta atrás. Si quiere conservarlas, haga antes la [copia de seguridad](docs/revision-y-publicacion.md#4-copia-de-seguridad).
+Borra la página, los audios y las consultas, sin vuelta atrás. La [copia de seguridad](docs/revision-y-publicacion.md#4-copia-de-seguridad) conserva los textos, **no los audios**.
 
 Primero se vacían los dos almacenes de S3 y luego se elimina el stack.
 
@@ -179,6 +184,8 @@ aws s3 rm s3://<bucket-de-audios> --recursive --profile <su-perfil> --region us-
 
 sam delete --stack-name <nombre-del-stack> --profile <su-perfil> --region us-east-1
 ```
+
+`sam deploy --guided` crea además un stack auxiliar, `aws-sam-cli-managed-default`, con su propio bucket, y los pasos anteriores no lo borran. Si ningún otro proyecto lo usa, vacíe ese bucket desde la consola de S3 (botón **Vaciar**) y elimine el stack desde CloudFormation.
 
 ## Pruebas
 
