@@ -193,7 +193,7 @@ El archivo `aprobar.json` tiene la forma `{"id": "...", "version": "..."}`.
 - Si salió bien, verá `{"estado": "aprobado"}` y no aparecerá `FunctionError`.
 - Si aparece `VersionNoCoincide`, el código no es el que está guardado (está mal copiado o alguien generó de nuevo). No se publicó nada: revise la versión más reciente.
 
-Después, recargue la página. El cambio puede tardar cerca de un minuto en verse.
+Después, recargue la página. El cambio puede tardar hasta un minuto en verse.
 
 ## 4. Copia de seguridad
 
